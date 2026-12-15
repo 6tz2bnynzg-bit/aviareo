@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДИСС — скорость и угол сноса</title>
+<link rel="stylesheet" href="../site.css?v=65">
+<link rel="stylesheet" href="./diss.css?v=60">
+<script type="module" src="./diss.mjs?v=60"></script>
+</head>
+<body>
+<div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/">ILS</a><a href="../diss/" aria-current="page">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
+<main>
+
+<header class="intro">
+  <div><h1>ДИСС</h1><p>Доплеровский измеритель скорости и угла сноса</p></div>
+  <button class="plain" id="reset">Исходное положение</button>
+</header>
+
+<section class="workspace" aria-label="Эксперимент с лучами ДИСС">
+  <div class="panel geometry-panel">
+    <h2>Лучи и путевой вектор</h2>
+    <svg id="geometry" viewBox="0 0 510 226" role="img" aria-labelledby="geometry-title"></svg>
+    <div class="beam-picker" id="beams" role="group" aria-label="Выбор луча"></div>
+    <div id="primary-controls" class="controls"></div>
+  </div>
+  <div class="panel result-panel">
+    <div class="result-head">
+      <h2>Показания вычислителя</h2>
+    </div>
+    <div id="result" class="result"></div>
+    <p id="effect" class="effect" role="status"></p>
+    <div id="key-chart"></div>
+  </div>
+</section>
+<div class="setup" aria-label="Конфигурация измерителя">
+  <label>Число лучей <select id="beam-count"><option value="3">3 луча</option><option value="4">4 луча</option></select></label>
+  <label>Поверхность <select id="surface"><option value="land">Суша</option><option value="sea">Море</option></select></label>
+  <label class="check"><input type="checkbox" id="correction" disabled> Поправка «Море»</label>
+</div>
+
+<section class="panel schematic" id="scheme" aria-labelledby="scheme-title">
+  <div class="section-head">
+    <h2 id="scheme-title">Структурная схема ДИСС</h2>
+    <span class="source">ДИСС4.pdf · с. 41, рис. 4</span>
+  </div>
+  <div class="scheme-scroll" tabindex="0" aria-label="Кликабельная схема. На узком экране доступна горизонтальная прокрутка.">
+    <svg id="blocks" viewBox="0 0 840 233" role="group" aria-label="Упрощённая блок-схема измерителя">
+      <defs><marker id="diss-wire" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="#334956"/></marker></defs>
+      <path class="enclosure" d="M46 49H170V169H46Z M190 49H420V169H190Z"/>
+      <g class="scheme-label"><text x="121" y="71">ПРД</text><text x="370" y="71">ПРМ</text></g>
+      <g class="wire" fill="none">
+        <path d="M152 111H217" data-for="tx mix"/>
+        <path d="M108 143V193" data-for="tx txa"/>
+        <path d="M265 194V141" data-for="rxa mix"/>
+        <path d="M302 111H331" data-for="mix filter"/>
+        <path d="M403 111H451" data-for="filter meter"/>
+        <path d="M531 111H592" data-for="meter compute"/>
+        <path d="M595 29V76M652 29V76" data-for="compute"/>
+        <path id="fourth-wire" d="M680 29V76" data-for="compute" visibility="hidden"/>
+        <path d="M679 111H754" data-for="compute output"/>
+        <path d="M634 142V197" data-for="compute"/>
+      </g>
+      <g class="scheme-label">
+        <text x="196" y="102">f₀</text><text x="111" y="183">f₀</text><text x="244" y="182">f₁</text><text x="304" y="101">Fд</text>
+        <text x="539" y="101">U(Fд₁)</text><text x="601" y="26">U(Fд₂)</text><text x="656" y="26">U(Fд₃)</text>
+        <text x="698" y="101">Wп, α</text><text x="645" y="208">В ЦВМ</text>
+      </g>
+      <g class="scheme-node" data-block="tx" role="button" tabindex="0" aria-label="Генератор высокой частоты" aria-pressed="false"><rect x="65" y="79" width="87" height="64"/><text x="108" y="117">ГВЧ</text></g>
+      <g class="scheme-node" data-block="txa" role="button" tabindex="0" aria-label="Передающая антенна" aria-pressed="false"><rect x="60" y="193" width="96" height="29"/><path d="M70 202h13m7 0h15m8 0h10m8 0h15M76 213h17m9 0h14m9 0h12"/><text x="29" y="214">Апрд</text></g>
+      <g class="scheme-node" data-block="rxa" role="button" tabindex="0" aria-label="Приёмная антенна" aria-pressed="false"><rect x="216" y="193" width="96" height="29"/><path d="M226 202h13m7 0h15m8 0h10m8 0h15M232 213h17m9 0h14m9 0h12"/><text x="343" y="214">Апрм</text></g>
+      <g class="scheme-node" data-block="mix" role="button" tabindex="0" aria-label="Балансный смеситель" aria-pressed="false"><rect x="218" y="79" width="84" height="64"/><text x="260" y="117">СМ</text></g>
+      <g class="scheme-node" data-block="filter" role="button" tabindex="0" aria-label="Узкополосный следящий фильтр" aria-pressed="false"><rect x="331" y="79" width="72" height="64"/><text x="367" y="117">УПФ</text></g>
+      <g class="scheme-node" data-block="meter" role="button" tabindex="0" aria-label="Измеритель частоты" aria-pressed="false"><rect x="451" y="79" width="80" height="64"/><text x="491" y="117">ИЧ</text></g>
+      <g class="scheme-node" data-block="compute" role="button" tabindex="0" aria-label="Вычислительное устройство" aria-pressed="false"><rect x="592" y="79" width="87" height="64"/><text x="636" y="117">ВУ</text></g>
+      <g class="scheme-node" data-block="output" role="button" tabindex="0" aria-label="Индикатор скорости и угла сноса" aria-pressed="false"><rect x="754" y="76" width="57" height="70"/><circle cx="783" cy="107" r="20"/><path d="M783 107l9-10M770 133h25"/></g>
+    </svg>
+  </div>
+  <p id="scheme-mode" class="small"></p>
+  <div class="block-actions">
+    <p id="block-note" class="small" aria-live="polite">Выберите блок, чтобы увидеть его назначение и связанные графики.</p>
+    <button class="plain" id="show-related" hidden>К связанным графикам</button>
+  </div>
+</section>
+
+<section id="signals" aria-labelledby="plots-title">
+  <div class="section-head"><h2 id="plots-title" tabindex="-1">Графики сигналов</h2><button class="plain" id="clear-focus" hidden>Снять выделение</button></div>
+  <div id="linked" class="linked" hidden><span id="linked-label"></span><button class="plain" id="back-to-block">К выбранному блоку</button></div>
+  <div class="plot-tools panel">
+    <div id="plot-controls" class="controls"></div>
+    <label class="plot-beam" for="plot-beam">Луч на графиках <select id="plot-beam"></select></label>
+  </div>
+  <div id="charts" class="charts"></div>
+  <p class="small">Учебная модель горизонтального полёта. Частота 13,3 ГГц, наклон лучей 40°, азимуты ±35° и ±145°. Амплитуды нормированы. Формы огибающих и полоса фильтра условны.</p>
+</section>
+<details class="sources">
+  <summary>Формулы и источники</summary>
+  <p>Положительный сдвиг означает сближение с отражающей площадкой. Для луча с азимутом β и наклоном γ радиальная скорость равна Wп cos(β − α) cos γ. Двойной путь даёт Fд = 2Wᵣ/λ. Смеситель выделяет |Fд|. В модели знак восстанавливается по направлению луча в заданном диапазоне сноса. Вычислитель восстанавливает продольную и поперечную составляющие скорости по выбранным лучам.</p>
+  <ul>
+    <li>ДИСС1.pdf, с. 54–57, рис. 35–38. Эффект Доплера, ориентация лучей и измерение сноса.</li>
+    <li>ДИСС2.pdf, с. 46–51, рис. 1.5.1–1.5.2. Многолучевая геометрия, отражение и счисление пути.</li>
+    <li>ДИСС3.pdf, с. 171–176, рис. 12.1–12.4. Измеряемые параметры, указатели и отражение над морем.</li>
+    <li>ДИСС4.pdf, с. 39–42, рис. 1, 3–4. Проекции скорости, спектры «суша / море» и блок-схема.</li>
+  </ul>
+</details>
+</main>
+</body>
+</html>

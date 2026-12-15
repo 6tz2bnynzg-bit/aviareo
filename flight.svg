@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 370" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ .route{animation:move 8s linear infinite}
+ .waves path{animation:pulse 3s ease-in-out infinite}
+ .waves path:nth-child(2){animation-delay:.45s}
+ .waves path:nth-child(3){animation-delay:.9s}
+}
+@keyframes move{to{stroke-dashoffset:-144}}
+@keyframes pulse{0%,100%{opacity:.22}45%{opacity:1}}
+</style>
+<circle cx="293" cy="177" r="141" fill="#eaf2ff"/>
+<g stroke="#aac7f4" stroke-width="1.5">
+<circle cx="293" cy="177" r="164" stroke-dasharray="3 8"/>
+<circle cx="293" cy="177" r="101"/>
+<path d="M293 4V27M293 327V350M120 177H143M443 177H466M141 55h14m-7 -7v14M485 301h14m-7 -7v14M77 164h14m-7 -7v14"/>
+</g>
+<path class="route" d="M49 288Q152 282 293 177T533 66" stroke="#4688ee" stroke-width="2.5" stroke-dasharray="6 10"/>
+<g fill="#fff" stroke="#407ce0" stroke-width="3"><circle cx="49" cy="288" r="6"/><circle cx="533" cy="66" r="6"/></g>
+<g transform="translate(293 177) rotate(54)">
+<path d="M0 -111C11 -111 12 -84 12 -71L12 -34 51 -13V-26Q57 -31 63 -26V-6L99 15 101 29 11 8 7 70 35 89V99L0 90 -35 99V89L-7 70 -11 8 -101 29 -99 15 -63 -6V-26Q-57 -31 -51 -26V-13L-12 -34V-71Q-12 -111 0 -111" fill="#245fd8" stroke="#245fd8" stroke-width="3"/>
+<path d="M-7 -85Q0 -90 7 -85M0 58V90" stroke="white" stroke-width="3.5"/>
+<g class="waves" transform="translate(0 -14)" stroke="#4285ec" stroke-width="4">
+<path d="M-29 -78Q-43 -62 -29 -46M29 -78Q43 -62 29 -46"/>
+<path d="M-42 -89Q-65 -62 -42 -35M42 -89Q65 -62 42 -35"/>
+<path d="M-56 -100Q-88 -62 -56 -24M56 -100Q88 -62 56 -24"/>
+</g></g>
+</svg>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ILS — система инструментальной посадки</title>
+<link rel="stylesheet" href="../site.css?v=65">
+<link rel="stylesheet" href="./ils.css">
+<script type="module" src="./ils.mjs?v=59"></script>
+</head>
+<body>
+<div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/" aria-current="page">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
+<main>
+
+<header class="intro">
+  <div><h1>ILS</h1><p>Система инструментальной посадки</p></div>
+  <div class="channels" role="group" aria-label="Канал ILS">
+    <button data-channel="loc" aria-pressed="true">Курс <span>LOC</span></button>
+    <button data-channel="gs" aria-pressed="false">Глиссада <span>GS</span></button>
+    <button data-channel="mkr" aria-pressed="false">Маркеры <span>MKR</span></button>
+  </div>
+</header>
+
+<section class="workspace" aria-label="Интерактивный эксперимент ILS">
+  <div class="flight-panel">
+    <div id="active-view">
+      <figure class="antenna-view" id="view-loc">
+      <figcaption id="top-caption">Вид сверху</figcaption>
+      <svg id="top-view" viewBox="0 0 510 208" role="img" aria-labelledby="top-caption top-position"></svg>
+      <p class="view-position" id="top-position"></p>
+    </figure>
+    <figure class="antenna-view" id="view-gs">
+      <figcaption id="side-caption">Вид сбоку</figcaption>
+      <svg id="side-view" viewBox="0 0 510 208" role="img" aria-labelledby="side-caption side-position"></svg>
+      <p class="view-position" id="side-position"></p>
+    </figure>
+    </div>
+    <div id="approach" class="exercise-controls">
+      <div class="sliders">
+      <label for="loc" data-axis="loc" class="slider"><span>От оси ВПП</span><output id="loc-out" for="loc"></output><input id="loc" type="range" min="-4" max="4" step=".05" value="0"><span class="extents"><span>Слева</span><span>По оси</span><span>Справа</span></span></label>
+      <label for="gs" data-axis="gs" hidden class="slider"><span>От глиссады</span><output id="gs-out" for="gs"></output><input id="gs" type="range" min="-1" max="1" step=".02" value="0"><span class="extents"><span>Ниже</span><span>На линии</span><span>Выше</span></span></label>
+      <div class="presets"><button id="center">На ось ВПП</button></div>
+    </div>
+    </div>
+    <div id="marker-control" class="exercise-controls" hidden>
+    <div class="sliders">
+      <label class="slider" for="range"><span>Удаление от порога ВПП</span><output id="range-out" for="range"></output><input id="range" type="range" min="0" max="9" step=".01" value="6.4"><span class="extents"><span>Порог ВПП</span><span>9 км</span></span></label>
+      <div class="presets">
+        <button data-marker="7.2">Дальний</button><button data-marker="1.05">Средний</button><button data-marker=".15">Ближний</button>
+      </div>
+    </div>
+  </div>
+  </div>
+  <div class="result-panel" aria-label="Результат в выбранной точке">
+    <div class="result-header">
+      <div class="instrument" id="approach-indicator">
+      <svg viewBox="0 0 124 124" role="img" aria-labelledby="indicator-description">
+        <title id="indicator-description">Индикатор курса и глиссады</title>
+        <rect x="3" y="3" width="118" height="118" rx="8" fill="#fff" stroke="#cdd4db"/>
+        <g fill="#c0c9d3">
+          <circle cx="18" cy="62" r="2"/><circle cx="40" cy="62" r="2"/><circle cx="84" cy="62" r="2"/><circle cx="106" cy="62" r="2"/>
+          <circle cx="62" cy="18" r="2"/><circle cx="62" cy="40" r="2"/><circle cx="62" cy="84" r="2"/><circle cx="62" cy="106" r="2"/>
+        </g>
+        <circle cx="62" cy="62" r="5" fill="none" stroke="#778491"/>
+        <path id="needle-loc" d="M62 19V105" stroke="#1b5b88" stroke-width="2.8"/>
+        <path id="needle-gs" d="M19 62H105" stroke="#9d471e" stroke-width="2.8"/>
+      </svg>
+      <div><strong>Планки ILS</strong><span id="loc-command"></span><span id="gs-command"></span></div>
+    </div>
+      <div id="marker-indicator" class="instrument marker-indicator" hidden><span class="lamp" id="lamp"></span><div><strong id="marker-name"></strong><span id="marker-code"></span></div></div>
+      <div id="readings" class="readings"></div>
+    </div>
+    <p id="effect" class="effect" role="status"></p>
+    <div id="key-chart"></div>
+  </div>
+</section>
+<details class="other-view">
+  <summary id="other-view-title">Другой вид самолёта</summary>
+  <div id="secondary-view"></div>
+  <p id="views-note" class="small"></p>
+  <a id="views-source" href="ils-reference.pdf#page=2" target="_blank" rel="noopener">Диаграммы в конспекте</a>
+</details>
+
+<section id="scheme" class="schematic" aria-labelledby="scheme-title">
+  <div class="section-head">
+    <h2 id="scheme-title">Структурная схема</h2>
+    <div class="section-actions"><a id="scheme-source" href="lecture.pdf#page=5" target="_blank" rel="noopener">Схема в лекции</a><button type="button" class="plain" id="expand-scheme">Развернуть схему</button></div>
+  </div>
+  <div id="scheme-slot">
+    <div id="scheme-content">
+      <div id="blocks" class="diagram-wrap" tabindex="0" aria-label="Интерактивная блок-схема"></div>
+      <div class="block-actions">
+        <p id="block-note" class="small" aria-live="polite"></p>
+        <button type="button" class="plain" id="go-to-plots" hidden>К связанным графикам</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="signals" aria-labelledby="plots-title">
+  <div class="section-head">
+    <h2 id="plots-title" tabindex="-1">Подробные графики сигналов</h2>
+    <button type="button" id="clear-focus" class="plain" hidden>Снять выделение</button>
+  </div>
+  <div id="linked-info" class="linked-info" hidden>
+    <p id="linked-label"></p><button type="button" class="plain" id="return-to-block">К выбранному блоку</button>
+  </div>
+  <div class="plot-controls">
+    <label class="slider" id="plot-slider-label" for="plot-slider">
+      <span id="plot-slider-name">От оси ВПП</span>
+      <output id="plot-slider-out" for="plot-slider"></output>
+      <input id="plot-slider" type="range" min="-4" max="4" step=".05" value="0" aria-labelledby="plot-slider-name">
+      <span class="extents" id="plot-slider-scale"></span>
+    </label>
+  </div>
+  <div id="charts" class="charts"></div>
+  <p id="model-note" class="small"></p>
+</section>
+
+<dialog id="scheme-dialog" class="scheme-dialog" aria-labelledby="expanded-title">
+  <div class="dialog-toolbar">
+    <h2 id="expanded-title">Структурная схема</h2>
+    <div class="section-actions">
+      <button type="button" class="plain" id="zoom-out" aria-label="Уменьшить схему">−</button>
+      <button type="button" class="plain" id="zoom-reset" aria-label="Сбросить масштаб">100%</button>
+      <button type="button" class="plain" id="zoom-in" aria-label="Увеличить схему">+</button>
+      <form method="dialog"><button class="plain" autofocus>Закрыть</button></form>
+    </div>
+  </div>
+  <div id="dialog-scheme"></div>
+</dialog>
+
+<footer class="sources">
+  <a href="ils-reference.pdf#page=2" target="_blank" rel="noopener">ILS.pdf · с. 80–82</a>
+  <a href="lecture.pdf#page=4" target="_blank" rel="noopener">Лекция ILS.pdf · рис. 2–7</a>
+</footer>
+</main>
+</body>
+</html>

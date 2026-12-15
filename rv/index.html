@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Радиовысотомер — частотный метод</title>
+<link rel="stylesheet" href="../site.css?v=65">
+<link rel="stylesheet" href="./rv.css">
+<script type="module" src="./rv.mjs"></script>
+</head>
+<body>
+<div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/" aria-current="page">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
+<main>
+
+<header class="intro">
+  <h1>Радиовысотомер</h1>
+  <div class="segmented" role="group" aria-label="Тип высотомера">
+    <button data-mode="direct" aria-pressed="true">Неследящий</button>
+    <button data-mode="tracking" aria-pressed="false">Следящий</button>
+  </div>
+</header>
+<section class="workspace" id="rv-workspace" aria-label="Измерение высоты над поверхностью">
+  <div class="panel geometry">
+    <h2>Путь радиосигнала</h2>
+    <svg id="scene" viewBox="0 0 490 170" role="img" aria-labelledby="scene-title">
+      <title id="scene-title">Самолёт над поверхностью, путь сигнала туда и обратно</title>
+      <defs>
+        <marker id="tx-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="#1b5b88"/></marker>
+        <marker id="echo-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="#9d471e"/></marker>
+      </defs>
+      <path d="M25 147H466" stroke="#738798" stroke-width="1.25"/>
+      <path d="M28 148l-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5m15-5-5 5" stroke="#b1c0cc"/>
+      <ellipse cx="237" cy="147" rx="14" ry="3" fill="#d0dbe4" stroke="#738798"/>
+      <line id="tx-ray" x1="222" x2="237" y2="144" stroke="#1b5b88" stroke-width="2.1" marker-end="url(#tx-arrow)"/>
+      <line id="echo-ray" x1="237" y1="144" x2="255" stroke="#9d471e" stroke-width="2.1" stroke-dasharray="4 3" marker-end="url(#echo-arrow)"/>
+      <path id="plane" d="M-39 1L-45 -13H-38L-29 -2H16L28 1Q38 3 35 7L26 9H8L-11 21H-17L-8 9H-24L-34 14H-39L-36 8Q-45 5 -39 1Z" fill="#263e50"/>
+      <path id="height-line" fill="none" stroke="#7d8f9e" stroke-dasharray="4 3"/>
+      <text id="height-mark" class="scene-label" x="337"></text>
+      <text class="scene-label" x="41" y="46" fill="#1b5b88">Передача f₁</text>
+      <text class="scene-label" x="41" y="68" fill="#9d471e">Эхо f₂</text>
+      <text class="scene-label" x="362" y="165">Поверхность</text>
+    </svg>
+    <div id="primary-control"></div>
+  </div>
+  <div class="panel result">
+    <h2>Что измеряет прибор</h2>
+    <dl class="readouts" id="readouts"></dl>
+    <p class="effect" id="effect"></p>
+    <div class="sweep-controls" id="overview-sweep-tools"></div>
+    <div id="overview-chart"></div>
+  </div>
+</section>
+<section class="panel scheme" id="scheme" aria-labelledby="scheme-title">
+  <header class="section-head">
+    <h2 id="scheme-title">Структурная схема</h2>
+    <div class="scheme-actions"><span id="scheme-source" class="muted"></span><button type="button" class="guide-button" id="guide-toggle" aria-expanded="false" aria-controls="guide">Разбор следящего РВ</button></div>
+  </header>
+  <div id="guide" hidden>
+    <div class="guide-nav">
+      <div class="segmented" role="group" aria-label="Последовательность разбора">
+        <button type="button" data-guide-flow="blocks" aria-pressed="true">По блокам</button>
+        <button type="button" data-guide-flow="startup" aria-pressed="false">Порядок включения</button>
+      </div>
+      <div class="guide-arrows">
+        <button type="button" class="guide-button" id="guide-back">Назад</button>
+        <span id="guide-progress"></span>
+        <button type="button" class="guide-button" id="guide-next">Далее</button>
+      </div>
+    </div>
+    <div id="guide-steps" class="guide-steps" role="group" aria-label="Шаги разбора"></div>
+  </div>
+  <div id="scheme-svg" class="scheme-scroll" tabindex="0" aria-label="Кликабельная схема. На узком экране доступна горизонтальная прокрутка."></div>
+  <p id="scheme-hint" class="muted">Выберите блок, чтобы увидеть его вход и выход сразу под схемой.</p>
+  <section class="guide-detail" id="guide-detail" aria-labelledby="guide-title" hidden>
+    <div class="section-head"><h3 id="guide-title" aria-live="polite"></h3><span id="guide-status" class="guide-status"></span></div>
+    <div id="guide-copy" class="guide-copy"></div>
+    <dl id="guide-readouts" class="readouts"></dl>
+    <div class="control-strip" id="guide-control"></div>
+    <button type="button" class="guide-button" id="guide-change-height" hidden>Изменить высоту на 20 м</button>
+    <p id="guide-remark" class="muted"></p>
+    <div class="sweep-controls" id="guide-sweep-tools" hidden></div>
+    <div id="guide-charts" class="charts"></div>
+  </section>
+</section>
+<section class="panel inspector" id="signals-block" aria-labelledby="block-title">
+  <header class="section-head"><h2 id="block-title"></h2><a href="#all-plots">Все графики</a></header>
+  <p id="block-description" aria-live="polite"></p>
+  <div class="control-strip" id="block-control"></div>
+  <div class="sweep-controls" id="block-sweep-tools" hidden></div>
+  <div class="block-plots">
+    <section id="input-plots" aria-labelledby="input-title"><h3 id="input-title">Вход</h3><div id="block-input" class="plot-stack"></div></section>
+    <section id="output-plots" aria-labelledby="output-title"><h3 id="output-title">Выход</h3><div id="block-output" class="plot-stack"></div></section>
+  </div>
+</section>
+<details class="all-plots panel" id="all-plots">
+  <summary>Все графики выбранного режима</summary>
+  <div class="control-strip" id="all-control"></div>
+  <div id="gallery" class="charts"></div>
+</details>
+<details class="sources">
+  <summary>Формулы и источники</summary>
+  <p>Модель показывает горизонтальный полёт над ровной поверхностью. Задержка эха τ = 2H/c. На линейном участке развёртки Fр = |df/dt|·τ. У треугольной развёртки наклон равен 2B/Tм, у идеальной пилы с быстрым сбросом — B/Tм. B — полный размах, в модели 100 МГц. Амплитуды, поисковая развёртка и быстродействие показаны условно.</p>
+  <ul>
+    <li>РВ1.pdf, с. 42–45, рис. 1.4.1–1.4.2. Путь эха, частотный метод и временные диаграммы.</li>
+    <li>РВ2.pdf, с. 25–31, рис. 1–7. Схемы обоих типов, измерительный блок, спектр разностной частоты и контур слежения.</li>
+    <li>РВ3.pdf, слайды 2–6. Развёртки, схемы и измеряемый период.</li>
+  </ul>
+</details>
+</main>
+</body>
+</html>

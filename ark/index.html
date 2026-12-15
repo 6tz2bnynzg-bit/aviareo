@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АРК — блок-схема и временные диаграммы</title>
+<link rel="stylesheet" href="../site.css?v=65">
+<style>
+section+section{margin-top:13px}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+.scheme-wrap{overflow:auto}
+.scheme{min-width:650px}
+.scheme text{font-family:system-ui,sans-serif}
+.node{cursor:pointer;outline:none}
+.node rect{fill:#fff;stroke:#353535;stroke-width:1.3}
+.node text{fill:#161616;font-size:13px;pointer-events:none}
+.node:hover rect,.node.selected rect{fill:#eee;stroke:#161616;stroke-width:2}
+.node:focus-visible rect{stroke:#161616;stroke-width:2.4;stroke-dasharray:4 2}
+.edge{fill:none;stroke:#525252;stroke-width:1.55;marker-end:url(#wirehead)}
+.edge.mechanic{stroke-dasharray:6 5}
+.edge.active{stroke:#171717;stroke-width:2.6;marker-end:url(#hothead)}
+.wiretext{fill:#232323;font-size:13px;paint-order:stroke;stroke:#fff;stroke-width:4}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:620px){.scheme{min-width:590px}section+section{margin-top:15px}}
+@media print{.scheme{min-width:0}.scheme-wrap{overflow:visible}.figure-wrap{max-width:17cm}}
+</style>
+<link rel="stylesheet" href="lab.css?v=55"></head>
+<body>
+<div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/" aria-current="page">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
+<main>
+
+<section aria-labelledby="scheme-title">
+<h1 id="scheme-title">Структурная схема АРК</h1>
+<div class="scheme-wrap" tabindex="0" aria-label="Блок-схема, с горизонтальной прокруткой на узком экране">
+<svg id="scheme" class="scheme" viewBox="0 0 950 358" role="group" aria-labelledby="scheme-title"></svg>
+</div>
+<p id="selection" class="visually-hidden" aria-live="polite"></p>
+</section>
+<div id="lab">
+<h2>Лаборатория АРК</h2>
+<div class="pair">
+<div class="instrument">
+<svg viewBox="-175 -178 350 339" role="img" aria-label="Самолёт, эквивалентная рамка и неподвижная ПРС">
+<circle r="149" fill="#fafcff" stroke="#d7dee8"/><g id="ticks"></g>
+<g fill="#16a34a"><text y="-161" text-anchor="middle" font-weight="bold">ПРС</text><circle cy="-149" r="5"/></g>
+<g id="plane"><path stroke="#334155" stroke-dasharray="6 4" d="M0 -120V120"/><path fill="#334155" d="M0 -79Q8 -76 8 -49L9 -21 71 16V25L9 10 5 54 24 68V74L0 69 -24 74V68L-5 54 -9 10 -71 25V16L-9 -21 -8 -49Q-8 -76 0 -79"/></g>
+<g id="loop" fill="#7c3aed"><g id="lobes" style="display:none"><path d="M0 0a55 55 0 1 1 110 0a55 55 0 1 1 -110 0a55 55 0 1 1 -110 0a55 55 0 1 1 110 0" fill-opacity=".12" stroke="#7c3aed"/><text x="-84" y="-10" font-size="21">−</text><text x="70" y="-10" font-size="21">+</text></g>
+<path stroke="#7c3aed" stroke-width="6" stroke-linecap="round" d="M-104 0H104"/>
+<path fill="#0d9488" d="M-2 0V-97H-8L0 -117 8 -97H2V0Z"/></g>
+<path stroke="#16a34a" stroke-dasharray="5 4" stroke-width="2" d="M0 0V-149"/>
+<path id="arc" fill="none" stroke="#dc2626" stroke-width="4"/><circle r="5" fill="white" stroke="#334155"/>
+</svg>
+<div class="row key"><b style="color:#7c3aed">Рамка</b><b style="color:#087d76">Стрелка КУР</b><b style="color:#dc2626">Δ</b></div>
+<details><summary>Как устроена рамка?</summary>Фиолетовая линия показывает плоскость эквивалентной рамки. В гониометре обе рамки закреплены на самолёте. Двигатель вращает ротор, меняя направление минимального приёма. Знаки лепестков обозначают противоположные фазы.</details>
+</div>
+<div class="card"><div class="row"><h2 id="name"></h2><label id="mixLabel"><input type="checkbox" id="mix"> Наложить</label></div>
+<div id="purpose"></div><div id="ki227" hidden>
+<svg viewBox="-153 -153 306 306" aria-label="КИ-227. Жёлтая стрелка показывает направление на ПРС относительно носа самолёта." role="img">
+<defs>
+<linearGradient id="kiCase" x2=".8" y2="1"><stop stop-color="#424548"/><stop offset="1" stop-color="#17191b"/></linearGradient>
+<linearGradient id="kiMetal" x2=".4" y2="1"><stop stop-color="#fafafa"/><stop offset=".35" stop-color="#797c7e"/><stop offset=".7" stop-color="#434648"/><stop offset="1" stop-color="#e3e3e3"/></linearGradient>
+<radialGradient id="kiGlass"><stop stop-color="#202324"/><stop offset=".88" stop-color="#141718"/><stop offset="1" stop-color="#080a0b"/></radialGradient>
+</defs>
+<path d="M-109 -150H109L150 -109V109L109 150H-109L-150 109V-109Z" fill="url(#kiCase)" stroke="#626668" stroke-width="2"/>
+<circle r="144" fill="#121416"/><circle r="141" fill="url(#kiMetal)" stroke="#e3e4e6" stroke-width="2"/>
+<circle r="131" fill="url(#kiGlass)" stroke="#282b2d" stroke-width="2"/>
+<g id="kiScale" fill="#fafafa" font-family="Arial, sans-serif" font-size="17" text-anchor="middle"></g>
+<path d="M-6 -129H6L0 -114Z M-130 0l11 -2v4Z M130 0l-11 -2v4Z M0 130l-2 -11h4Z" fill="#ef951c"/>
+<g id="kiNeedle"><path d="M0 -103L-8 -79L-3.3 -83V84L0 101L3.3 84V-83L8 -79Z" fill="#ffeb25" stroke="#ffe247" stroke-width=".7"/></g>
+<path d="M-3 -23H3V-4H26V2H3V17H12V22H3V30H-3V22H-12V17H-3V2H-26V-4H-3Z" fill="#efa020" stroke="#ae6410" stroke-width=".8"/>
+<text y="139" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">КИ-227</text>
+</svg>
+<span id="kiKnob" aria-hidden="true">HD</span>
+</div>
+<div id="charts"></div><div class="row"><strong id="formula"></strong><button id="listen" hidden>Слушать «АР»</button></div><div id="explain"></div>
+</div>
+</div>
+<div id="stats"></div>
+<div class="controls">
+<div class="row"><label for="course">Поворот самолёта</label><input id="course" type="range" min="-180" max="180" value="0" step="1"></div>
+<div class="row"><button id="track" disabled aria-pressed="false">Автослежение АРК</button><button id="pause" type="button" data-paused="true"><svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path id="playIcon" d="M3 1L15 8L3 15Z"/></svg><span id="playLabel">Пуск</span></button><label><input type="checkbox" id="pattern"> Диаграмма направленности</label></div>
+</div><div id="status"></div>
+</div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+let activeBlock = null;
+const blocks = {
+  rotor: [18,116,112,54,['Рамка / ротор'],[1],'Р1 и Р2 передают пространственное направление на статор гониометра. Искательная катушка снимает проекцию поля. АРК.pdf · с. 6–7, рис. 3–4.'],
+  rf: [149,116,91,54,['УсР'],[1],'Частотно-избирательный усилитель рамочного канала передаёт сигнал в фазосдвигающую цепь. АРК.pdf · с. 7, рис. 4.'],
+  shift: [260,116,116,54,['Фазовый','сдвиг 90°'],[1],'Сдвиг на 90° приводит рамочный ВЧ-сигнал к фазе или противофазе с U₄. Выход цепи — U₁. АРК.pdf · с. 7–8, рис. 4.'],
+  modulator: [417,116,94,54,['Балансный','модулятор'],[1,2,3],'БМ перемножает U₁ и U₂. При смене полярности U₂ фаза ВЧ меняется на 180°. На выходе U₃ две боковые частоты, несущая подавлена. АРК.pdf · с. 8–9, рис. 4–5.'],
+  sense: [561,20,145,54,['Ненаправленная','антенна · УсА'],[4],'Усиленный сигнал U₄ служит фазовой опорой и восстанавливает несущую при сложении с U₃. АРК.pdf · с. 5, 7–8, рис. 2, 4.'],
+  sum: [562,116,142,54,['Устройство','сложения'],[3,4,5],'U₅ = U₃ + U₄. Амплитуда U₃ определяет глубину модуляции, знак рамочного сигнала определяет фазу огибающей относительно U₂. АРК.pdf · с. 8–9, рис. 4–5.'],
+  receiver: [768,116,159,54,['Приёмник','и детектор'],[5,6],'Супергетеродинный приёмник преобразует и усиливает сигнал, затем детектирует огибающую. АРК.pdf · с. 7–8, рис. 4.'],
+  oscillator: [417,224,94,54,['Звуковой','генератор'],[2],'ЗГ выдаёт U₂ на БМ и на обмотку возбуждения двигателя. 135 Гц — пример для АРК‑15М. АРК.pdf · с. 8–9, рис. 4–5.'],
+  compass: [567,224,132,54,['Компасный','канал · Ус'],[5,6,2],'Компасный канал выделяет составляющую U₆ на частоте генератора. Её фаза относительно U₂ определяет направление поворота. АРК.pdf · с. 8–9, рис. 4–5.'],
+  phone: [768,224,159,54,['Телефонный','канал'],[],'Полосовой фильтр и усилитель НЧ передают звуковые сигналы ПРС на телефоны. На временных графиках показана цепь управления двигателем. АРК.pdf · с. 7–9, рис. 4.'],
+  phones: [768,309,159,39,['На телефоны'],[],'Телефоны воспроизводят позывные и сообщения, выделенные телефонным каналом. АРК.pdf · с. 7–9, рис. 4.'],
+  motor: [149,224,132,54,['Двигатель М'],[2,6],'U₂ возбуждает двигатель, а U₆ задаёт направление момента. Механический привод одновременно поворачивает ротор гониометра и стрелку КУР. АРК.pdf · с. 9, рис. 4–5.'],
+  dial: [149,309,132,39,['Стрелка КУР'],[2,6],'Стрелка связана с валом двигателя. Она показывает отработанный угол, когда ротор достигает устойчивого нуля. АРК.pdf · с. 5, 9, рис. 2, 4.']
+};
+const wires = [
+  ['rotor','rf','M130 143H149'], ['rf','shift','M240 143H260'],
+  ['shift','modulator','M376 143H417','U₁',397,131],
+  ['oscillator','modulator','M464 224V170','U₂',480,202],
+  ['modulator','sum','M511 143H562','U₃',536,131],
+  ['sense','sum','M634 74V116','U₄',651,101],
+  ['sum','receiver','M704 143H768','U₅',737,131],
+  ['receiver','compass','M847 177V196H633V224'],
+  ['receiver','phone','M847 170V224'],
+  ['phone','phones','M847 278V309'],
+  ['oscillator','motor','M417 244H281','U₂',351,233],
+  ['compass','motor','M633 278V297H314V265H281','U₆',538,288],
+  ['motor','rotor','M149 251H74V170','',0,0,true],
+  ['motor','dial','M215 278V309','',0,0,true]
+];
+
+function setupScheme() {
+  $('scheme').innerHTML = '<defs><marker id="wirehead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#525252"/></marker><marker id="hothead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#171717"/></marker></defs>'
+    + wires.map(([from,to,path,label,x,y,mechanic]) =>
+      '<path class="edge' + (mechanic ? ' mechanic' : '') + '" data-from="' + from + '" data-to="' + to + '" d="' + path + '"/>'
+      + (label ? '<text class="wiretext" x="' + x + '" y="' + y + '" text-anchor="middle">' + label + '</text>' : '')
+    ).join('')
+    + Object.entries(blocks).map(([id,[x,y,w,h,labels]]) =>
+      '<g class="node" data-block="' + id + '" role="button" aria-pressed="false" tabindex="0" aria-label="' + labels.join(' ') + '"><rect x="' + x + '" y="' + y
+      + '" width="' + w + '" height="' + h + '" rx="6"/><text x="' + (x+w/2) + '" y="' + (y+h/2+5-(labels.length-1)*8)
+      + '" text-anchor="middle">' + labels.map((label,i) => '<tspan x="' + (x+w/2) + '" dy="' + (i ? 16 : 0) + '">' + label + '</tspan>').join('')
+      + '</text></g>').join('')
+   ;
+  for (const node of all('.node')) {
+    node.addEventListener('click', () => selectBlock(node.dataset.block));
+    node.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        node.dispatchEvent(new Event('click'));
+      }
+    });
+  }
+}
+
+
+
+function markBlock(id) {
+  activeBlock = id;
+  for (const edge of all('.edge')) {
+    edge.classList.toggle('active', !!id && [edge.dataset.from, edge.dataset.to].includes(id));
+  }
+  for (const node of all('.node')) {
+    const selected = node.dataset.block === id;
+    node.classList.toggle('selected', selected);
+    node.setAttribute('aria-pressed', selected);
+  }
+  $('selection').textContent = title(id);
+}
+</script><script src="lab.js?v=57"></script></body></html>

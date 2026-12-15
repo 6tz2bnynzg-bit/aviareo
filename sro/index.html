@@ -1,0 +1,3242 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <title>Самолётный ответчик · Учебный тренажёр</title>
+  <link rel="stylesheet" href="../site.css?v=65">
+  <style>
+    .sro-site-nav {margin:0}
+    @media(max-width:480px) {.sro-site-nav a {padding-inline:7px}}
+  </style>
+</head>
+<body style="margin:0" data-sro-standalone>
+<div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/" aria-current="page">СРО</a></div></nav></div>
+<!-- Для встраивания скопируйте элемент sro-trainer вместе со следующим script. -->
+<sro-trainer lang="ru">
+
+<template>
+<style>
+:host {
+  display:block;
+  color-scheme:only light;
+  --surface:#fff; --soft:#f5f8fa; --ink:#172a38; --muted:#526272;
+  --border:#d9e1e8; --accent:#1b5b88; --accent-ink:#fff; --green:#256a57;
+  --warn:#9d471e; --error:#9c1d1d;
+  font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--surface);
+}
+*, *::before, *::after {box-sizing:border-box}
+[hidden] {display:none!important}
+h1,h2,h3,p,dl,dd {margin:0}
+a {color:var(--accent);text-underline-offset:.2em}
+button,input,select {font:inherit;color:inherit}
+button,select,input:not([type="checkbox"]):not([type="range"]) {
+  border:1px solid var(--border);border-radius:8px;background:var(--surface);
+}
+button {cursor:pointer;padding:.48rem .7rem;min-height:36px;font-weight:650}
+button:hover:not(:disabled) {border-color:var(--accent);background:var(--soft)}
+button:disabled,select:disabled,input:disabled {opacity:.56;cursor:not-allowed}
+button[aria-pressed="true"],button.primary {background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button[aria-pressed="true"]:hover,button.primary:hover {background:var(--accent);filter:brightness(.93)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+svg :focus-visible {outline:none;stroke:var(--accent);stroke-width:2}
+input:not([type="checkbox"]):not([type="range"]),select {padding:.37rem .55rem;min-height:36px;width:100%;min-width:0}
+input[type="range"] {display:block;width:100%;margin:.35rem 0 0;accent-color:var(--accent);min-height:24px}
+input[type="checkbox"] {accent-color:var(--accent);width:1rem;height:1rem;flex:none;margin:0}
+label {min-width:0}
+abbr {text-decoration:underline dotted;text-underline-offset:.19em;cursor:help;position:relative}
+abbr:is(:focus-visible,:hover)::after {
+  content:attr(title);position:absolute;z-index:5;left:0;top:calc(100% + 5px);
+  width:max-content;max-width:min(230px,55vw);padding:6px 9px;border-radius:6px;
+  background:var(--ink);color:var(--surface);font:500 12px/1.4 system-ui;white-space:normal;
+}
+.mono,output,.freq {font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.shell {max-width:1380px;margin:auto;padding:0 clamp(14px,4vw,60px) 48px}
+.bar:has(#detail-tools[hidden]){display:none}.bar {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.bar:has(> slot) {flex-wrap:wrap}
+::slotted(.sro-site-nav) {flex:1 1 420px}
+.bar .top-tools {margin-left:auto}
+.brand,.cluster {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand {font-size:13px;font-weight:720;letter-spacing:.025em;gap:10px}
+.top-tools {justify-content:flex-end}
+.top-tools a {font-size:.83rem;font-weight:650;padding:.25rem .4rem}
+.brand svg {background:var(--accent);color:var(--accent-ink);padding:5px;border-radius:8px}
+.hero {padding:22px 0 17px}
+.hero h1 {font-size:clamp(2rem,4.1vw,3.8rem);line-height:1.04;letter-spacing:-.055em;font-weight:760}
+.hero p {margin-top:9px;color:var(--muted);font-size:clamp(.95rem,1.8vw,1.15rem)}
+.settings {display:flex;align-items:end;gap:12px 20px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:11px 14px;margin-bottom:15px}
+.settings .field {flex:0 1 270px}
+.settings .freq {margin-left:auto;align-self:center;font-size:.83rem;color:var(--accent);font-weight:750}
+.settings .check {margin-bottom:7px}
+.field {display:grid;align-content:start;gap:4px}
+.caption,.field>span:first-child,.eyelabel {font-size:.77rem;font-weight:700;color:var(--muted)}
+.check {display:inline-flex;align-items:center;gap:.45rem;min-height:32px}
+.check span {font-size:.87rem;font-weight:625}
+.status {display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.78rem;font-weight:700}
+.status::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.status:not([data-ok]) {color:var(--muted)}
+.status:not([data-ok])::before {background:var(--border)}
+.status[data-ok="false"] {color:var(--warn)}
+.status[data-ok="false"]::before {background:currentColor}
+.workspace {display:grid;grid-template-columns:minmax(320px,.82fr) minmax(0,1.75fr);gap:14px;align-items:start}
+.card,.module {border:1px solid var(--border);background:var(--surface);border-radius:8px;min-width:0}
+.card {padding:clamp(12px,1.65vw,22px)}
+.card-head {display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:12px}
+h2,.module>summary {font-size:clamp(1.05rem,2.1vw,1.43rem);line-height:1.25;font-weight:760;letter-spacing:-.025em}
+h3 {font-size:.96rem}
+.sentence,.subtle,.help {color:var(--muted);font-size:.83rem}
+.sentence {margin-top:4px}
+.more {margin-top:10px;color:var(--muted);font-size:.82rem}
+.more>summary {width:max-content;cursor:pointer;color:var(--accent);font-weight:650}
+.more p {margin-top:5px}
+.control-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.control-grid .wide {grid-column:1/-1}
+.control-grid output {color:var(--accent);font-weight:730}
+.registers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+.registers label {display:grid;text-align:center;gap:2px}
+.registers select {font:750 1.55rem/1.1 ui-monospace,monospace;text-align:center;padding:7px 3px;background:var(--soft);border-radius:9px}
+.presets {gap:5px;margin:7px 0 11px}
+.presets button {font-size:.82rem;padding:.3rem .46rem;min-height:31px}
+.error {color:var(--warn);font-size:.82rem}
+.error:empty {display:none}
+[aria-invalid="true"] {outline:1px solid var(--warn)}
+.panel-tools {margin-top:11px}
+.panel-tools button {flex:1}
+.panel-tools .check {flex:1;justify-content:center}
+.qualify {margin-top:4px}
+.faults {margin-top:8px;border-top:1px solid var(--border);padding-top:7px}
+.fault-options {display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;margin:3px 0}
+.control-path {min-height:1.45em;margin-top:3px}
+.control-path:empty {display:none}
+.stage {display:grid;grid-template-columns:minmax(205px,1.12fr) minmax(185px,1fr);gap:10px}
+.screen {background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px;min-width:0;position:relative}
+.radar-stage {display:grid;align-content:center;justify-items:center;min-height:240px}
+.radar-stage svg {display:block;width:min(100%,315px);height:auto;max-height:265px;touch-action:none}
+.radar-corner {width:100%;font-size:.73rem;color:var(--muted);padding:0 5px}
+.radar-corner output {color:var(--accent)}
+.radar-track {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.radar-track svg {flex:none;width:84px;height:26px;border:1px solid var(--border);border-radius:4px}
+.radar-track span {color:var(--muted)}
+.track-area {display:grid;align-content:start;gap:10px}
+.info {padding:10px 11px}
+.info h3 {margin-bottom:5px;color:var(--muted);font-size:.76rem;letter-spacing:.02em}
+.form {display:grid;align-content:start;min-height:4.7em;font-size:clamp(.76rem,1.24vw,.97rem);overflow-wrap:anywhere}
+.form-row {min-height:1.35em}
+.form button {display:inline;background:transparent;border:0;padding:0;min-height:0;line-height:inherit;font:inherit;color:inherit;text-align:left;border-radius:2px}
+.form button:hover {background:var(--soft)}
+.form .alert {display:inline-block;background:#e8edf0;color:var(--ink);padding:0 .12em;animation:sro-blink 1.2s steps(2,jump-none) infinite}
+@keyframes sro-blink {50% {opacity:.53}}
+.source {margin-top:6px;font-size:.76rem;color:var(--muted);min-height:1.4em}
+.source b {color:var(--accent)}
+.received {border:1px solid var(--border);background:var(--soft);padding:9px 10px;border-radius:10px}
+.received h3 {font-size:.86rem;margin-bottom:3px}
+.received dl {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;font-size:.77rem}
+.received dt {color:var(--muted)}
+.received dd {text-align:right;font-weight:650}
+.radar-controls {margin-top:10px}
+.radar-controls .control-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.radar-controls .cluster {margin-bottom:7px}
+.radar-controls .cluster>button {font-size:.79rem;min-height:32px;padding:.28rem .48rem}
+.editor {margin-top:8px;border-top:1px solid var(--border);padding-top:7px}
+.editor>summary {cursor:pointer;font-size:.86rem;font-weight:700;color:var(--accent)}
+.editor .control-grid {margin-top:8px}
+.scope {margin:14px 0}
+.scope-toolbar {margin-bottom:8px}
+.scope-toolbar .cluster {gap:5px}
+.scope-toolbar button {min-height:32px;font-size:.82rem}
+.scope-toolbar label {margin-left:auto}
+.scope-grid {display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1fr);gap:10px}
+.scope-panel {padding:8px 10px}
+.scope-panel h3 {color:var(--ink);font-size:.85rem}
+.scope-panel .caption {color:var(--muted)}
+.scope-scroll,.diagram-scroll,.table-scroll {overflow-x:auto;max-width:100%}
+.scope-scroll:focus-visible,.diagram-scroll:focus-visible {outline-offset:-2px}
+.scope svg {display:block;width:100%;height:auto;color:var(--muted)}
+.scope svg.scope-rbs {min-width:530px}
+.scope svg text {fill:currentColor;font:11px ui-monospace,monospace}
+.scope svg .s-axis {stroke:#778a98;stroke-width:1}
+.scope svg .s-grid {stroke:var(--border);stroke-width:1;stroke-dasharray:3 4}
+.scope svg .pulse {fill:var(--accent)}
+.scope svg .s-slot {fill:var(--soft);stroke:#a1b6c8;stroke-dasharray:2 3}
+.scope svg .reserved {fill:#eef0f2;stroke:#8799a6;stroke-dasharray:2 3}
+.scope svg .pulse-p2 {fill:var(--warn)}
+.scope svg .uncertain {fill:var(--soft);stroke:#778a98;stroke-dasharray:4 3}
+.scope svg .changed {fill:var(--warn);stroke:var(--warn);stroke-width:1.3}
+.scope svg .s-mark {fill:#9d471e18;stroke:var(--warn);stroke-dasharray:3 3}
+.scope svg .hit {fill:transparent;stroke:transparent;cursor:pointer}
+.scope svg .hit:hover,.scope svg .hit:focus-visible {fill:#1b5b881a;stroke:var(--accent)}
+.scope svg .highlight {filter:drop-shadow(0 0 2px var(--warn))}
+.scope-out {min-height:1.3em;padding-top:3px;color:var(--muted);font-size:.77rem}
+.scope-out button {color:var(--accent-ink);background:var(--accent);min-height:29px;font-size:.75rem}
+.scope-inline {margin-top:8px;display:grid;grid-template-columns:auto minmax(105px,1fr) auto;gap:8px;align-items:center}
+.scope-inline label,.scope-inline output {font-size:.77rem;color:var(--muted)}
+.scope-inline input {margin:0}
+.scope-select {display:inline-flex;align-items:center;gap:6px}
+.scope-select select {width:auto;min-height:32px}
+.sequence {display:inline-block;font-size:.77rem;color:var(--muted);font-weight:700}
+.modules {display:grid;gap:8px}
+.module>summary {cursor:pointer;padding:13px 15px}
+.module>summary::marker {color:var(--accent)}
+.module-body {padding:1px 15px 15px}
+.module-body>.sentence {margin:0 0 11px}
+.tag {display:inline-block;border:1px solid currentColor;border-radius:5px;padding:0 .3em;font-size:.72rem;color:var(--accent);font-weight:700}
+.module .control-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.lab-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:start}
+.beam-art {width:100%;display:block;max-height:320px;touch-action:none}
+.diagram {min-width:690px;width:100%;display:block}
+.diagram text {fill:var(--ink);font:13px system-ui;pointer-events:none}
+.diagram .s-node rect {fill:var(--surface);stroke:#778a98;cursor:pointer}
+.diagram .s-node[data-active="true"] rect {fill:#edf3f7;stroke:var(--accent)}
+.diagram .s-node[aria-disabled="true"] {opacity:.4}
+.diagram .s-node:focus-visible rect,.diagram .s-node:hover rect {stroke:var(--accent);stroke-width:2}
+.diagram .s-wire {stroke:#778a98;fill:none;stroke-width:1.3}
+.diagram .s-wire[data-active="true"] {stroke:var(--accent);stroke-width:2;stroke-dasharray:7 3;animation:sro-route .8s linear infinite}
+@keyframes sro-route {to {stroke-dashoffset:-10}}
+.beam-readouts {display:grid;gap:8px}
+.barplot {display:grid;gap:3px;margin:3px 0}
+.barplot label {display:grid;grid-template-columns:2.2em minmax(0,1fr) 4em;align-items:center;gap:5px}
+.barplot meter {width:100%;height:13px;accent-color:var(--accent)}
+table {width:100%;border-collapse:collapse;min-width:660px}
+th,td {padding:.5rem .55rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;font-size:.85rem}
+thead th {background:var(--soft)}
+th:first-child {width:23%}
+th button {font-size:.81rem;text-align:left;padding:.25rem .4rem;min-height:30px}
+.missions {list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.mission {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 8px;padding:8px 10px;background:var(--soft);border-radius:8px}
+.mission button {min-height:32px;font-size:.8rem}
+.mission output {grid-column:1/-1;color:var(--muted);font:inherit;font-size:.82rem}
+footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:16px;font-size:.78rem;color:var(--muted)}
+@media(max-width:980px) {
+  .workspace {grid-template-columns:minmax(280px,.85fr) minmax(0,1.35fr)}
+  .stage {grid-template-columns:minmax(0,1fr)}
+  .track-area {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .radar-stage svg {max-height:235px}
+  .settings .freq {margin-left:0}
+}
+@media(max-width:730px) {
+  .workspace,.scope-grid,.lab-grid {grid-template-columns:minmax(0,1fr)}
+  .settings {gap:7px 9px}
+  .settings .field {flex:1 1 132px}
+  .settings .freq {font-size:.73rem}
+  .scope-toolbar label {margin-left:0}
+  .module .control-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:410px) {
+  .track-area {grid-template-columns:minmax(0,1fr)}
+  .radar-stage svg {max-height:215px}
+  .bar button {font-size:.78rem}
+  .settings {display:grid;grid-template-columns:minmax(83px,.72fr) minmax(0,1.6fr)}
+  .settings select {font-size:.75rem;padding-inline:.35rem}
+  .settings .freq {grid-column:1/-1}
+  .module>summary {padding:11px 12px}
+  .module-body {padding:1px 11px 12px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;scroll-behavior:auto!important;transition:none!important}
+}
+:host(:not([data-detailed])) {min-height:100vh}
+:host(:not([data-detailed])) .shell {max-width:1080px}
+:host(:not([data-detailed])) .hero {padding:28px 0 22px}
+:host(:not([data-detailed])) .hero h1 {font-size:clamp(2rem,4.7vw,3.55rem)}
+.quick {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+.quick .card {padding:clamp(15px,2.4vw,25px)}
+.quick h2 {margin-bottom:14px}
+.quick-fields {display:grid;gap:14px}
+.quick-field {font-size:1rem}
+.quick-field > span:first-child {font-size:.875rem}
+.quick-field input:not([type="range"]), .quick-field select {min-height:42px}
+.quick-actions {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.quick-actions button {min-height:40px}
+.quick-view {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;align-items:center}
+#quick-radar {min-width:0}
+#quick-radar .radar-stage {min-height:0}
+#quick-radar .radar-corner,#quick-radar #radar-grid text,#quick-radar #trail {display:none}
+#quick-radar svg {max-height:230px;touch-action:pan-y}
+#quick-radar #target {cursor:default}
+.quick-readout {margin:0;display:grid;gap:10px}
+.quick-readout-label {margin-bottom:5px}
+.quick-readout > div {display:grid;gap:2px}
+.quick-readout dt {font-size:.83rem;color:var(--muted)}
+.quick-readout dd {font-size:clamp(1.05rem,2.35vw,1.45rem);font-weight:730;line-height:1.2;overflow-wrap:anywhere}
+.quick-note {font-size:.875rem;margin-top:12px}
+.quick-note[data-tone="signal"] {color:var(--warn);font-weight:700}
+.quick-note[data-tone="identified"] {color:var(--accent);font-weight:700}
+.quick .error {margin-top:5px}
+.quick-intro {max-width:42ch}
+@media(max-width:760px) {
+  .quick {grid-template-columns:minmax(0,1fr)}
+  .quick-view {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #quick-radar svg {max-height:194px}
+}
+.coding {margin:14px 0 0}
+.coding .card-head {flex-wrap:wrap;align-items:center}
+.coding-controls {gap:5px}
+.mode-queries {gap:5px}
+.mode-queries button {font-size:.875rem;min-height:36px}
+.settings .mode-queries {flex-basis:100%;grid-column:1/-1}
+.s-exchange {display:grid;gap:8px;min-width:0}
+.s-exchange-controls {align-items:end;gap:12px}
+.s-exchange-controls .field {flex:0 1 175px}
+.s-exchange-wave {padding:8px}
+.s-exchange-wave svg {display:block;width:100%;min-width:625px}
+.s-exchange-wave text {fill:var(--ink);font:13px system-ui}
+.s-exchange-wave .s-bit {font:12px ui-monospace,monospace;text-anchor:middle}
+.s-exchange-wave .s-row-name {font-weight:690}
+.s-exchange-wave .s-row-note {fill:var(--muted);font-size:12px}
+.s-exchange-wave .s-window-caption {fill:var(--warn);font-weight:650;text-anchor:middle}
+:host([data-mode-s]) .workspace {grid-template-columns:minmax(0,1fr)}
+.coding-controls button {font-size:.875rem;min-height:36px}
+.coding-grid {display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:10px}
+.coding-pane {padding:10px 12px}
+.coding-pane h3 {margin-bottom:3px}
+.coding-pane .scope-out {font-size:.83rem}
+.coding-scroll {margin-inline:-3px;padding-inline:3px}
+.coding .coding-rbs {min-width:450px}
+.coding-values {display:grid;grid-template-columns:repeat(var(--columns,4),minmax(0,1fr));gap:5px;margin:6px 0 3px}
+.coding-values:empty {display:none}
+.coding-token {
+  display:grid;place-items:center;gap:2px;min-width:0;padding:4px 2px;border-radius:6px;
+  border:1px solid var(--border);color:var(--ink);font-size:.78rem;text-align:center;line-height:1.28
+}
+.coding-value-bits {font-size:.9rem;font-weight:730;letter-spacing:.13em}
+.coding-help {color:var(--muted);font-size:.83rem}
+.coding-help:empty,.coding-pulse-info:empty {display:none}
+.coding-tools {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:3px}
+.coding-tools button {font-size:.83rem;min-height:34px}
+.coding-tools .changed-info {color:var(--warn);font-size:.83rem}
+.coding-pulse-info {font-size:.79rem;color:var(--muted);margin-top:5px}
+@media(max-width:760px) {
+  .coding-grid {grid-template-columns:minmax(0,1fr)}
+}
+.radar-lobe-main {fill:#1b5b8826;stroke:var(--accent);stroke-width:1}
+.radar-lobe-side {fill:#256a571a;stroke:var(--green);stroke-width:1}
+.radar-beam-axis {stroke:var(--accent);stroke-width:1;stroke-dasharray:3 4}
+.radar-beam-info {width:100%;display:grid;gap:4px;padding:4px 5px 3px;border-top:1px solid var(--border)}
+.radar-beam-legend {display:flex;flex-wrap:wrap;gap:3px 10px;color:var(--muted);font-size:.72rem}
+.radar-beam-legend span {display:inline-flex;align-items:center;gap:4px}
+.radar-beam-legend i {width:7px;height:7px;border-radius:2px;background:var(--accent)}
+.radar-beam-legend span+span i {background:var(--green)}
+.radar-levels {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.radar-levels label {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px;font-size:.73rem}
+.radar-levels meter {width:100%;height:.65rem;accent-color:var(--accent)}
+.radar-levels meter::-webkit-meter-bar {background:var(--border);border:0;border-radius:3px}
+.radar-levels meter::-webkit-meter-optimum-value {background:var(--accent);border-radius:3px}
+.radar-levels label:nth-child(2) meter::-webkit-meter-optimum-value {background:var(--warn)}
+.radar-beam-verdict {color:var(--warn);font-size:.77rem;font-weight:650;min-height:1.15em}
+#radar-beam-verdict[data-main] {color:var(--accent)}
+.radar-at-aircraft {display:block;color:var(--muted);font-weight:500}
+.quick-beam-select {margin-top:11px;display:grid;max-width:22em}
+.timeline-toolbar {display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.timeline-zoom {gap:6px}
+.timeline-zoom button,.uvd-edit button {min-height:32px;padding:.2rem .55rem;font-size:.83rem}
+.timeline-zoom output {min-width:2.4em;text-align:center}
+.timeline-scroll {overscroll-behavior-x:contain}
+.timeline-legend {display:flex;flex-wrap:wrap;gap:3px 10px;padding:4px 0;color:var(--muted);font-size:.77rem}
+.timeline-legend span {display:inline-flex;align-items:center;gap:4px}
+.timeline-legend span::before {content:"";width:.65em;height:.65em;border-radius:2px;background:var(--field)}
+.scope svg .uvd-conditional {fill:var(--field);fill-opacity:.19;stroke:var(--field);stroke-width:1;stroke-dasharray:3 3}
+.scope svg .uvd-coordinate-pulse {fill-opacity:.52}
+.scope svg .uvd-field {fill:var(--field);fill-opacity:.13;stroke:var(--field);stroke-opacity:.64}
+.scope svg .uvd-field.uvd-invalid {fill:var(--error);fill-opacity:.14;stroke:var(--error);stroke-width:2;stroke-opacity:1}
+.scope svg .uvd-data-pulse {fill:var(--field)}
+.scope svg .uvd-boundary {stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.scope svg .timeline-label {font-size:10px}
+.scope svg .hit[role="button"] {cursor:pointer}
+.uvd-edit {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:.85rem}
+.uvd-edit input:not([type="checkbox"]) {width:7em;min-height:32px}
+.uvd-bit-error,#comparison-error {color:var(--error);font-size:.82rem;margin-top:4px}
+.uvd-bit-error:empty,#comparison-error:empty {display:none}
+.timeline-range {max-width:22em;margin-top:6px}
+.scope-scroll#coding-answer-wave,.scope-scroll#answer-wave {align-self:stretch}
+</style>
+<main class="shell">
+  <header>
+    <div class="bar">
+
+      <div class="cluster top-tools" id="detail-tools" hidden>
+        <a id="download" href="./" download="sro-trainer.html" hidden>Скачать HTML</a>
+      </div>
+    </div>
+    <div class="hero">
+      <h1>Самолётный ответчик</h1>
+      <p class="quick-intro">Измените код или высоту и посмотрите, что увидит диспетчер.</p>
+    </div>
+  </header>
+
+  <div class="quick" id="quick-view">
+    <section class="card" aria-labelledby="quick-panel-title">
+      <h2 id="quick-panel-title">Ответчик</h2>
+      <div class="quick-fields">
+        <label class="field quick-field"><span>Режим ВРЛ</span><select id="quick-mode" data-bind="mode"></select></label>
+        <div class="cluster mode-queries" data-mode-queries role="group" aria-label="Запрос"></div>
+        <div id="quick-rbs" hidden>
+          <label class="field quick-field"><span>Код ответчика</span>
+            <input id="quick-squawk" class="mono" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="quick-code-error" value="0564">
+          </label>
+          <p class="error" id="quick-code-error" role="status"></p>
+        </div>
+        <div id="quick-uvd">
+          <label class="field quick-field"><span>Бортовой номер</span>
+            <input id="quick-board" class="mono" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="quick-board-error" value="64016">
+          </label>
+          <p class="error" id="quick-board-error" role="status"></p>
+        </div>
+        <label class="field quick-field" for="quick-alt"><span>Высота · <output id="quick-alt-out" for="quick-alt"></output></span>
+          <input id="quick-alt" type="range" aria-label="Высота" data-bind="alt" min="0" max="45000" step="100">
+        </label>
+        <div class="quick-actions">
+          <button type="button" class="primary" id="quick-identify">Опознаться</button>
+          <button type="button" id="quick-alert" aria-pressed="false">Потеря связи</button>
+        </div>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="quick-radar-title">
+      <h2 id="quick-radar-title">Что видит диспетчер</h2>
+      <div class="quick-view">
+        <div id="quick-radar"></div>
+        <div>
+          <p class="caption quick-readout-label" id="quick-readout-label">Последний ответ</p>
+          <dl class="quick-readout" id="quick-readout">
+            <div><dt id="quick-id-label">Код</dt><dd class="mono" id="quick-id"></dd></div>
+            <div id="quick-height-row"><dt>Высота</dt><dd class="mono" id="quick-height"></dd></div>
+            <div id="quick-fuel-row" hidden><dt title="Данные из ответа УВД на ЗК2">Остаток топлива</dt><dd class="mono" id="quick-fuel"></dd></div>
+          </dl>
+          <p id="quick-answer" role="status" hidden></p>
+          <p id="quick-note" class="quick-note" role="status" hidden></p>
+        </div>
+      </div>
+      <label class="field quick-beam-select" id="quick-beam-control"><span>Положение луча</span>
+        <select id="quick-beam-mode">
+          <option value="auto">Вращается</option>
+          <option value="main">Главный луч на самолёте</option>
+          <option value="side">Боковой лепесток на самолёте</option>
+          <option value="paused" disabled hidden>Остановлен</option>
+        </select>
+      </label>
+    </section>
+  </div>
+
+  <section class="card scope coding" id="quick-coding" aria-labelledby="coding-title">
+    <div class="card-head">
+      <h2 id="coding-title">Как кодируется сигнал</h2>
+      <div class="cluster coding-controls" id="coding-controls">
+        <button type="button" id="quick-compare" aria-pressed="false">Один масштаб</button>
+      </div>
+    </div>
+    <div id="quick-s-lab"></div>
+    <div class="coding-grid" id="coding-grid">
+      <div class="screen coding-pane">
+        <h3 id="coding-query-title">Запрос</h3>
+        <div id="coding-query-wave"></div>
+        <p id="coding-query-explain" class="coding-help"></p>
+        <p id="coding-query-pulse-info" class="coding-pulse-info"></p>
+      </div>
+      <div class="screen coding-pane">
+        <h3 id="coding-reply-title">Ответ</h3>
+        <div id="coding-values" class="coding-values"></div>
+        <div class="scope-scroll coding-scroll" id="coding-answer-wave" tabindex="0" aria-label="Импульсы ответа по времени"></div>
+        <p id="coding-reply-explain" class="coding-help"></p>
+        <p id="coding-answer-pulse-info" class="coding-pulse-info"></p>
+        <div id="quick-uvd-edit"></div>
+      </div>
+    </div>
+    <div id="quick-common" hidden></div>
+    <div id="quick-range"></div>
+  </section>
+
+    <div class="s-exchange" id="mode-s-lab" hidden>
+      <div class="cluster s-exchange-controls">
+        <label class="field"><span>Адрес самолёта S · HEX</span>
+          <input id="s-address" class="mono" type="text" spellcheck="false" autocomplete="off" maxlength="6" aria-describedby="s-address-bits s-address-error">
+        </label>
+        <div class="cluster">
+          <button type="button" class="primary" id="s-beacon">Передать сквиттер</button>
+          <button type="button" id="s-poll" disabled>Отправить запрос</button>
+          <button type="button" id="s-reset">Сначала</button>
+        </div>
+      </div>
+      <p class="help"><output id="s-address-bits" class="mono"></output></p>
+      <p class="error" id="s-address-error" role="status"></p>
+      <p class="status" id="s-exchange-status" role="status"></p>
+      <div class="screen scope-scroll s-exchange-wave" id="s-exchange-wave" tabindex="0" aria-label="Сквиттер, адресный запрос и ответы самолётов"></div>
+      <p class="help"><span class="tag">условно</span> P2 обозначает импульс подавления перед P1 и P3. В схеме 1 — импульс, 0 — пауза. Показан порядок обмена без точного масштаба.</p>
+    </div>
+
+  <div id="detail-view" hidden>
+  <div class="settings" aria-label="Общие настройки">
+    <label class="field"><span>Режим работы <abbr title="Вторичный радиолокатор">ВРЛ</abbr></span>
+      <select id="mode" data-bind="mode"></select>
+    </label>
+    <label class="check"><input id="power" type="checkbox" data-bind="power"><span>Ответчик ВКЛ</span></label>
+    <div class="freq" id="frequency"></div>
+    <div class="cluster mode-queries" data-mode-queries role="group" aria-label="Запрос"></div>
+  </div>
+
+  <div class="workspace">
+    <section class="card" id="detail-pilot" aria-labelledby="pilot-title">
+      <div class="card-head"><div><h2 id="pilot-title">Пульт ответчика</h2><p class="sentence">Выберите код и проверьте импульсы.</p></div></div>
+      <div id="legacy-pilot-fields">
+      <div class="eyelabel">Код <abbr title="Назначенный четырёхзначный код ответчика RBS">squawk</abbr></div>
+      <div class="registers" id="registers"></div>
+      <div class="control-grid">
+        <label class="field"><span>Ввод кода</span><input id="squawk" class="mono" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="code-error" value="0564"></label>
+        <label class="field"><span>Бортовой номер · УВД</span><input id="board" class="mono" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="board-error" value="64016"></label>
+      </div>
+      <p class="error" id="code-error" role="status"></p><p class="error" id="board-error" role="status"></p>
+      <div class="cluster presets" aria-label="Пресеты кода">
+        <button type="button" data-code="7700" title="БД · бедствие">7700</button>
+        <button type="button" data-code="7600" title="БР · потеря связи">7600</button>
+        <button type="button" data-code="7500" title="БН · нападение на экипаж">7500</button>
+        <button type="button" data-code="2000" title="КН · код не назначен">2000</button>
+        <button type="button" id="reset-code">Сброс</button>
+      </div>
+      <label class="field"><span>Позывной / индекс рейса</span><input id="call" autocomplete="off" spellcheck="false" maxlength="24" data-bind="call" aria-describedby="call-help"></label>
+      <p id="call-help" class="help">В RBS ответчик его не передаёт — он берётся из плана полёта.</p>
+      </div>
+      <div class="cluster panel-tools">
+        <button id="ident" type="button" aria-describedby="mode-hint">IDENT</button>
+        <button id="sign" type="button" aria-describedby="mode-hint">ЗНАК</button>
+        <label class="check"><input id="emergency" type="checkbox" data-bind="emergency" aria-describedby="mode-hint"><span>АВАРИЯ</span></label>
+      </div>
+      <p class="help qualify" id="mode-hint"></p>
+      <div class="faults">
+        <button type="button" id="check">КОНТРОЛЬ</button>
+        <span class="status" id="check-status" role="status" data-ok="false">Проверка не запущена</span>
+        <div class="fault-options" role="group" aria-labelledby="fault-label" id="faults"><span class="caption" id="fault-label">Неисправен:</span></div>
+        <p class="control-path mono help" id="control-path" aria-live="polite"></p>
+      </div>
+      <details class="more"><summary>Подробнее</summary><p>КОНТРОЛЬ формирует внутренний запрос. Исправность подтверждается после прохождения сигнала через приёмник, дешифратор, шифратор и передатчик.</p></details>
+    </section>
+
+    <section class="card" aria-labelledby="radar-title">
+      <div class="card-head"><div><h2 id="radar-title">Экран диспетчера (<abbr title="Индикатор воздушной обстановки">ИВО</abbr>)</h2><p class="sentence">Нажмите на поле формуляра, чтобы увидеть его источник.</p></div><span class="status" id="reply-status" role="status"></span></div>
+      <div class="stage">
+        <div id="detail-radar"><div class="screen radar-stage" id="radar-display">
+          <div class="radar-corner"><output id="scan-label" aria-label="Номер обзора"></output> · <span id="radar-range"></span></div>
+          <svg id="radar" viewBox="0 0 320 288" role="group" aria-label="Круговой индикатор. Перетащите отметку или используйте стрелки на отметке.">
+            <circle cx="160" cy="144" r="124" fill="var(--surface)" stroke="#a8b8c5"/>
+            <g id="radar-grid"></g>
+            <g id="sweep" aria-hidden="true"></g>
+            <g id="trail"></g>
+            <g id="radar-s-neighbors" aria-hidden="true" hidden>
+              <g id="radar-s-a"><circle r="3" fill="var(--muted)"/><text id="radar-s-a-code" y="4" fill="var(--ink)" font-size="12"></text></g>
+              <g id="radar-s-c"><circle r="3" fill="var(--muted)"/><text id="radar-s-c-code" y="4" fill="var(--ink)" font-size="12"></text></g>
+            </g>
+            <circle cx="160" cy="144" r="3" fill="var(--accent)"/>
+            <g id="target" role="button" tabindex="0" aria-label="Отметка самолёта. Стрелки вправо и влево меняют азимут, вверх и вниз меняют дальность." cursor="grab">
+              <circle r="13" fill="transparent"/>
+              <circle id="identify-ring" r="10" fill="none" stroke="var(--warn)" stroke-width="1.7" hidden/>
+              <circle id="primary-mark" r="3.3" fill="var(--muted)"/>
+              <path id="secondary-mark" d="M0 -5 5 0 0 5 -5 0Z" fill="var(--accent)" stroke="var(--surface)"/>
+            </g>
+            <circle id="preview-target" r="5" fill="#9d471e22" stroke="var(--warn)" stroke-dasharray="2 2" pointer-events="none" hidden/>
+          </svg>
+          <div class="radar-corner radar-track">
+            <span id="radar-key"></span>
+            <span>След · увеличено</span>
+            <svg id="magnified-trail" viewBox="0 0 84 26" role="img" aria-label="Увеличенный след последовательных отметок"></svg>
+          </div>
+          <div class="radar-beam-info" id="radar-beam-info">
+            <div class="radar-beam-legend" aria-label="Лепестки диаграммы">
+              <span><i aria-hidden="true"></i>Главный луч</span>
+              <span><i aria-hidden="true"></i>Боковые лепестки</span>
+            </div>
+            <div class="radar-levels mono" role="group" aria-label="Относительные амплитуды импульсов у самолёта">
+              <label>P1 <meter id="radar-p1" min="0" max="1" value="0"></meter></label>
+              <label>P2 <meter id="radar-p2" min="0" max="1" value="0"></meter></label>
+              <label>P3 <meter id="radar-p3" min="0" max="1" value="0"></meter></label>
+            </div>
+            <p class="radar-beam-verdict"><span class="radar-at-aircraft">У самолёта</span> <span id="radar-beam-verdict"></span></p>
+          </div>
+        </div></div>
+        <div class="track-area">
+          <div class="screen info">
+            <h3>Формуляр сопровождения</h3>
+            <div class="mono form" id="form" aria-label="Строки формуляра от 0 до 4"></div>
+            <p class="source" id="source" role="status">Выберите поле формуляра</p>
+          </div>
+          <div class="received">
+            <h3>Что принял ВРЛ</h3><div id="received"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="radar-controls">
+        <div class="cluster">
+          <button type="button" id="example1" title="Загрузить эталон и поставить обзор на паузу">Эталон 1</button>
+          <button type="button" id="example2" title="Загрузить эталон и поставить обзор на паузу">Эталон 2</button>
+          <button type="button" id="pause" aria-pressed="false">Пауза</button>
+          <button type="button" id="scan">Следующий обзор</button>
+        </div>
+        <div class="control-grid">
+          <label class="field"><span>Локатор</span><select id="radar-type" data-bind="radar">
+            <option value="krona">Крона</option><option value="aurora">Аврора-2</option><option value="mvrlRoute">МВРЛ-СВК · трасса</option><option value="mvrlField">МВРЛ-СВК · аэродром</option>
+          </select></label>
+          <label class="field"><span>Период обзора · <output id="period-out"></output></span><input type="range" id="period" data-bind="period" min="4" max="10" step=".5"></label>
+        </div>
+        <p id="radar-spec" class="help"></p>
+        <div class="cluster">
+          <label class="check"><input type="checkbox" id="linked" data-bind="linked"><span>Привязать план полёта</span></label>
+          <label class="check"><input type="checkbox" id="line4" data-bind="line4"><span>Строка 4</span></label>
+        </div>
+        <details class="editor" id="form-editor"><summary>Поля и единицы формуляра</summary>
+          <div class="control-grid">
+            <label class="field wide"><span>Строка 0 · системное сообщение</span><input type="text" data-bind="notice" maxlength="80"></label>
+            <label class="field"><span>Индекс сектора · система</span><input type="text" data-bind="sector" maxlength="16"></label>
+            <label class="field"><span>Заданная высота / эшелон</span><input type="text" data-bind="assigned" maxlength="14" placeholder="???"></label>
+            <label class="field"><span>Эшелон передачи</span><input type="text" data-bind="handoff" maxlength="14"></label>
+            <label class="field"><span>Точка передачи / посадки</span><input type="text" data-bind="fix" maxlength="14"></label>
+            <label class="field"><span>Высота · RBS</span><select data-bind="altUnit"><option value="ft">Футы · F</option><option value="m">Метры</option></select></label>
+            <label class="field"><span>Путевая скорость</span><select data-bind="speedUnit"><option value="kmh">км/ч</option><option value="kt">узлы</option><option value="mach">Мах · упрощение</option><option value="off">Скрыть</option></select></label>
+            <label class="field"><span>Координаты строки 4</span><select data-bind="coord"><option value="polar">Азимут и дальность</option><option value="geo">Широта и долгота · упрощение</option><option value="off">Скрыть</option></select></label>
+            <label class="field"><span>Тип ВС</span><input type="text" data-bind="aircraft" maxlength="15"></label>
+            <label class="field"><span>Аэродром вылета</span><input type="text" data-bind="origin" maxlength="12"></label>
+            <label class="field"><span>Аэродром посадки</span><input type="text" data-bind="destination" maxlength="12"></label>
+            <label class="field"><span>Эшелон перехода · <output id="transition-out"></output> <span class="tag" title="Ниже учебного порога формуляр показывает относительную высоту, как при заходе на посадку.">упрощение</span></span><input type="range" data-bind="transition" min="0" max="45000" step="100"></label>
+            <label class="field"><span>Поправка до <abbr title="Давление на аэродроме">QFE</abbr> · <output id="qfe-out"></output> <span class="tag" title="Постоянная учебная поправка вычитается из стандартной высоты.">упрощение</span></span><input type="range" data-bind="qfeOffset" min="0" max="3000" step="100"></label>
+          </div>
+          <p class="help"><span class="tag">упрощение</span> Для числа Маха используется приближение по путевой скорости. Географические координаты отсчитываются от условной позиции РЛС.</p>
+        </details>
+      </div>
+      <details class="more"><summary>Подробнее</summary><p><abbr title="Система вторичной радиолокации">СВРЛ</abbr> объединяет наземный запросчик с вращающейся антенной и СРО с всенаправленной антенной. Луч ВРЛ узкий по азимуту и широкий по углу места, до 45°. По ответной отметке определяются азимут и дальность. Буквенно-цифровые данные используются в формуляре.</p></details>
+    </section>
+  </div>
+
+  <section class="card scope" id="scope" aria-labelledby="scope-title">
+    <div class="card-head"><div><h2 id="scope-title">Осциллограммы</h2><p class="sentence" id="scope-intro">Интервал P1–P3 задаёт запрос, позиции импульсов кодируют ответ.</p></div></div>
+    <div id="detail-s-lab"></div>
+    <div class="cluster scope-toolbar" id="scope-toolbar">
+      <button id="alternate-uvd" type="button" aria-pressed="false" title="Показывать ЗК1 и ЗК2 по очереди">Чередовать запросы</button>
+      <button id="reserved-query" type="button" disabled title="Зарезервирован, не используется">D · 25 мкс · резерв</button>
+      <span class="sequence mono" id="sequence"></span>
+      <button id="compare" type="button" aria-pressed="false">Один масштаб</button>
+      <label class="scope-select caption">Масштаб <select id="zoom" aria-label="Масштаб осциллограммы" data-bind="zoom">
+        <option value="1">×1</option><option value="2">×2</option><option value="4">×4</option>
+      </select></label>
+    </div>
+    <div class="scope-grid" id="scope-normal">
+      <div class="screen scope-panel">
+        <h3 id="query-heading">Запрос</h3>
+        <div class="scope-scroll" id="query-wave"></div>
+        <div class="scope-out" id="query-info" role="status"></div>
+      </div>
+      <div class="screen scope-panel">
+        <h3 id="answer-heading">Ответ</h3>
+        <div class="scope-scroll" id="answer-wave"></div>
+        <div class="scope-out" id="answer-info" role="status"></div>
+        <div id="detail-uvd-edit">
+          <div id="uvd-edit" hidden>
+          <p id="uvd-bit-error" class="uvd-bit-error" role="status"></p>
+          </div>
+        </div>
+        <div class="scope-inline" id="scope-alt" hidden>
+          <label for="height-scope">Высота · C</label><input id="height-scope" type="range" min="0" max="45000" step="100" data-bind="alt"><output id="scope-alt-out"></output>
+        </div>
+      </div>
+    </div>
+    <div id="scope-common" hidden>
+      <div class="screen scope-panel" id="shared-comparison">
+        <div class="timeline-toolbar">
+          <h3>Одна шкала времени</h3>
+          <div class="cluster timeline-zoom" role="group" aria-label="Масштаб общей шкалы">
+            <button type="button" id="timeline-zoom-out" aria-label="Уменьшить масштаб">−</button>
+            <output id="timeline-zoom" aria-label="Текущий масштаб">×1</output>
+            <button type="button" id="timeline-zoom-in" aria-label="Увеличить масштаб">+</button>
+          </div>
+        </div>
+        <div class="scope-scroll timeline-scroll" id="comparison-wave" tabindex="0" aria-label="Запрос, RBS и УВД на общей шкале"></div>
+        <p class="scope-out" id="comparison-info"></p>
+        <p class="scope-out" id="comparison-error" role="status"></p>
+        <p class="coding-help">RBS 20,3 мкс · УВД ≈363 мкс. Ответ RBS занимает ≈5,6 % длины ответа УВД.</p>
+        <p class="coding-help"><span class="tag">условно</span> УВД: начало посылки T₀ ≈43 мкс и граница повтора ≈203 мкс.</p>
+      </div>
+    </div>
+    <div id="detail-range">
+      <details class="more" id="time-range">
+        <summary>Дальность и азимут</summary>
+        <p><span class="tag">пояснение по формуле, не из конспекта</span></p>
+        <label class="field timeline-range"><span>Дальность · <output id="timeline-range-out"></output></span>
+          <input type="range" min="0" max="465" step="1" data-bind="range" aria-label="Дальность для расчёта задержки">
+        </label>
+        <p id="timeline-delay"></p>
+        <p>Азимут определяют по направлению главного лепестка в момент приёма ответа. Дальность и азимут измеряет радар.</p>
+        <p id="timeline-lengths"></p>
+        <p>Если разность дальностей двух самолётов меньше L, их ответы перекрываются на шкале времени.</p>
+      </details>
+    </div>
+    <details class="more"><summary>Подробнее</summary><p>В RBS бит «1» занимает свою позицию, а «0» оставляет её пустой. В УВД импульс длиной 4 мкс занимает первую половину такта для «1» и вторую для «0». D в RBS зарезервирован, его интервал составляет 25 мкс. В коде Гиллхэма соседние высоты с шагом 100 фут различаются одним разрядом (градации групп по конспекту: D — 32 000, A — 4 000, B — 500, C — 100 фут).</p></details>
+  </section>
+
+  <div class="modules">
+    <details class="module" id="flight"><summary>Параметры полёта</summary><div class="module-body">
+      <p class="sentence">Задайте высоту и траекторию. Следующий обзор покажет, что изменилось в формуляре.</p>
+      <div class="control-grid">
+        <label class="field"><span>Высота · <output id="alt-out"></output></span><input id="alt" type="range" data-bind="alt" min="0" max="45000" step="100"></label>
+        <label class="field"><span>Тенденция полёта</span><select data-bind="trend"><option value="0">Горизонт</option><option value="1">Набор</option><option value="-1">Снижение</option></select></label>
+        <label class="field"><span>Высотомер · <abbr title="Стандартное давление">STD</abbr> / <abbr title="Давление на аэродроме">QFE</abbr></span><select data-bind="pressure"><option>STD</option><option>QFE</option></select></label>
+        <label class="field"><span>Остаток топлива · <output id="fuel-out"></output></span><input type="range" data-bind="fuel" min="0" max="100" step="1"></label>
+        <label class="field"><span>Азимут ВС · <output id="bearing-out"></output></span><input id="bearing" type="range" data-bind="bearing" min="0" max="359" step="1"></label>
+        <label class="field"><span>Дальность ВС · <output id="range-out"></output></span><input type="range" data-bind="range" min="0" max="465" step="1"></label>
+        <label class="field"><span>Скорость ВС · <output id="speed-out"></output></span><input type="range" data-bind="speed" min="0" max="1200" step="1"></label>
+        <label class="field"><span>Путевой угол ВС · <output id="heading-out"></output></span><input type="range" data-bind="heading" min="0" max="359" step="1"></label>
+      </div>
+      <p class="help"><span class="tag">упрощение</span> Тенденция меняет высоту на один шаг за обзор. При изменении координат вручную прежние отсчёты траектории сбрасываются.</p>
+      <details class="more"><summary>Подробнее</summary><p>RBS передаёт высоту по стандартному давлению при любом положении переключателя высотомера. В УВД значение высоты отображается в десятках метров, а топливо округляется до ближайшей из 15 градаций и передаётся по ЗК2.</p></details>
+    </div></details>
+
+    <details class="module" id="beam"><summary>Луч ВРЛ и подавление по P2</summary><div class="module-body">
+      <p class="sentence">Переместите самолёт из главного лепестка в боковой. Затем отключите антенну подавления.</p>
+      <div class="lab-grid">
+        <div class="screen">
+          <svg class="beam-art" id="beam-svg" viewBox="0 0 320 280" role="group" aria-label="Вид сверху. Перетащите самолёт или меняйте угол клавишами со стрелками.">
+            <circle cx="160" cy="140" r="124" fill="var(--surface)" stroke="#a8b8c5"/>
+            <circle id="p2-ring" cx="160" cy="140" r="91" fill="none" stroke="var(--warn)" stroke-dasharray="3 4"/>
+            <g id="beam-rotation" aria-hidden="true"></g>
+            <circle cx="160" cy="140" r="4" fill="var(--accent)"/>
+            <g id="beam-target" role="button" tabindex="0" cursor="grab" aria-label="Самолёт. Стрелки вправо и влево меняют угол от оси луча.">
+              <circle r="13" fill="var(--surface)" stroke="var(--warn)"/>
+              <path d="M0-8V8 M-8 2 0-3 8 2 M-4 7 0 4 4 7" fill="none" stroke="var(--warn)" stroke-width="1.7"/>
+            </g>
+          </svg>
+        </div>
+        <div class="beam-readouts">
+          <label class="field"><span>Угол от оси луча · <output id="offset-out"></output></span><input id="offset" type="range" data-bind="offset" min="-180" max="180" step="1"></label>
+          <label class="check"><input type="checkbox" data-bind="suppressionOff"><span>Отключить антенну подавления</span></label>
+          <label class="field"><span>Дальность · <output id="beam-range-out"></output></span><input type="range" data-bind="range" min="0" max="465" step="1"></label>
+          <div class="barplot" id="barplot"></div>
+          <p class="status" id="beam-verdict" role="status"></p>
+          <p class="help" id="delay"></p>
+          <p class="help"><span class="tag">упрощение</span> Условные диаграммы и относительные амплитуды. Угол удерживается относительно вращающейся оси, чтобы сравнить отсчёты у самолёта.</p>
+        </div>
+      </div>
+      <details class="more"><summary>Подробнее</summary><p>P1 и P3 излучает направленная антенна, P2 — антенна с почти круговой диаграммой направленности. Ответ разрешён, когда каждый из P1 и P3 больше P2. Задержка распространения в обе стороны составляет около 6,67 мкс на километр.</p></details>
+    </div></details>
+
+    <details class="module" id="inside"><summary>Внутри ответчика</summary><div class="module-body">
+      <p class="sentence">Выберите блок схемы, чтобы проследить запрос от антенны до передатчика.</p>
+      <div class="screen diagram-scroll" id="block-diagram"></div>
+      <p class="help" id="diagram-status"></p><p id="diagram-info" class="sentence" role="status">Выберите блок на схеме.</p>
+      <p class="help">Источники расходятся: К1 помещает АО на киле, К2 — сверху фюзеляжа. АМ расположена снизу.</p>
+      <details class="more"><summary>Подробнее</summary><p>Антенные переключатели соединяют антенны с приёмниками и передатчиками своего диапазона. Блок сопряжения подводит данные от бортовых источников к шифратору.</p></details>
+    </div></details>
+
+    <details class="module" id="modes"><summary>Сравнение режимов</summary><div class="module-body">
+      <p class="sentence">Выберите строку, чтобы увидеть связанный участок осциллограммы.</p>
+      <label class="check"><input type="checkbox" data-bind="differences"><span>Только отличия</span></label>
+      <div class="table-scroll" id="mode-table"></div>
+      <p class="help" id="table-info" role="status"></p>
+      <details class="more"><summary>Подробнее</summary><p>Для УВД-М конспект приводит частоты, а вертикальную поляризацию явно указывает для запроса. Для RBS приведены нормы <abbr title="Международная организация гражданской авиации">ICAO</abbr>.</p></details>
+    </div></details>
+
+    <details class="module" id="missions"><summary>Миссии · 5 заданий</summary><div class="module-body">
+      <p class="sentence">Выполните действие на тренажёре и проверьте результат.</p>
+      <ol class="missions" id="mission-list"></ol>
+      <details class="more"><summary>Подробнее</summary><p>Для обновления формуляра дождитесь следующего оборота или нажмите «Следующий обзор».</p></details>
+    </div></details>
+
+    <details class="module"><summary>Что упрощено и что уточнено</summary><div class="module-body">
+      <p class="sentence"><span class="tag">упрощение</span> Геометрия луча, движение, QFE и вывод числа Маха — учебные модели. <span class="tag">упрощение</span> Встроенная проверка моделирует выбранный режим и использует общие флажки неисправностей.</p>
+      <details class="more"><summary>Подробнее</summary>
+        <p>Пунктир обозначает неизвестные интервалы и значения: τк, позиции ЗНАК и ключа, привязку ключа, первой посылки и повтора УВД к общей шкале.</p>
+        <p>Ключ 1–1–0 показан как пример с рис. 2.6. Формат строки 1 УВД и положение ∗ показаны условно, а для УВД-М приведены только частоты и известная поляризация запроса.</p>
+        <p>На стр. 14 исправлено 875,5 на 837,5 МГц. Верхние 126 750 фут лежат вне сетки 100 фут. Разбиение 14 бит высоты ЗК2 на 2+4+4+4 показано по дополнению к ТЗ.</p>
+        <p>Точный пересчёт даёт F340 = 10 363,2 м и F320 = 9 753,6 м. Числа конспекта для этих эшелонов округлены вверх.</p>
+      </details>
+    </div></details>
+  </div>
+  <footer><span>По конспекту СРО · разделы 3–5 технического задания</span></footer>
+  </div>
+</main>
+</template>
+</sro-trainer>
+<script>
+(() => {
+  'use strict';
+  const host = document.currentScript.previousElementSibling;
+  if (location.protocol==='file:') host.querySelector('[slot="site-navigation"]')?.remove();
+  const root = host.attachShadow({mode:'open'});
+  root.append(host.querySelector('template').content.cloneNode(true));
+  const $ = id => root.getElementById(id);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  const ABBR = {
+    'ВРЛ':'Вторичный радиолокатор','СРО':'Самолётный радиолокационный ответчик',
+    'СВРЛ':'Система вторичной радиолокации','УВД':'Управление воздушным движением',
+    'УВД-М':'Управление воздушным движением, модифицированный режим',
+    'RBS':'Radar Beacon System, международный режим вторичной радиолокации',
+    'S':'Select — режим адресного запроса',
+    'ИВО':'Индикатор воздушной обстановки','ВС':'Воздушное судно','ДН':'Диаграмма направленности',
+    'РЛС':'Радиолокационная станция','ЗК1':'Запросный код 1','ЗК2':'Запросный код 2',
+    'РК':'Импульс координатного кода','РП':'Импульс ключевого кода',
+    'STD':'Стандартное давление','QFE':'Давление на аэродроме',
+    'SPI':'Special Position for Identification, импульс индивидуального опознавания',
+    'IDENT':'Identification, индивидуальное опознавание','ICAO':'Международная организация гражданской авиации',
+    'TCAS II':'Бортовая система предупреждения столкновений',
+    'МВРЛ-СВК':'Моноимпульсный вторичный радиолокатор',
+    'ПРМ':'Радиоприёмник','ДШ':'Дешифратор','СУ':'Схема управления','Ш':'Шифратор','ПРД':'Радиопередатчик',
+    'АО':'Антенна отечественного диапазона','АМ':'Антенна международного диапазона',
+    'АП':'Антенный переключатель','БС':'Блок сопряжения',
+    'БД':'Бедствие','БР':'Потеря радиосвязи','БН':'Нападение на экипаж','КН':'Код не назначен'
+  };
+  const MODE = {
+    УВД:{label:'УВД',freq:'837,5 → 740 МГц · горизонтальная',codes:[{id:'ЗК1',gap:9.4},{id:'ЗК2',gap:14}]},
+    RBS:{label:'RBS (A/C)',freq:'1030 → 1090 МГц · вертикальная',codes:[{id:'A',gap:8},{id:'C',gap:21}]},
+    S:{label:'Режим S',freq:'Адресный запрос',codes:[]}
+  };
+  const MODE_QUERIES = {
+    УВД:[['ЗК1','Бортовой номер'],['ЗК2','Высота и топливо']],
+    RBS:[['A','Код'],['C','Высота'],['S','Адресный опрос']]
+  };
+  const TRANSPONDERS = {
+    domestic:{label:'УВД + RBS',modes:['УВД','RBS']},
+    a:{label:'Только A',modes:['RBS']},
+    ac:{label:'A+C',modes:['RBS']},
+    s:{label:'S',modes:['S']}
+  };
+  const UVD_BRANCH_UNAVAILABLE = 'Ветка УВД доступна отечественному ответчику «УВД + RBS».';
+  const S_AWAITING = 'ВРЛ ожидает сквиттер';
+  const S_IDENT_UNKNOWN = 'IDENT в режиме S в конспектах не описан.';
+  const RADARS = {
+    krona:{min:1.5,max:465,elev:'0,5–45°',period:[4,10],rangeText:'дальность не менее 465 км · мин. не более 1,5 км'},
+    aurora:{min:1,max:465,elev:'0,3–45°',period:[4,20],rangeText:'дальность 465 км · мин. 1 км'},
+    mvrlRoute:{min:1,max:465,elev:'0,3–45°',period:[4,20],rangeText:'дальность 465 км (трасса) · мин. 1 км'},
+    mvrlField:{min:1,max:250,elev:'0,3–45°',period:[4,20],rangeText:'дальность 250 км (аэродром) · мин. 1 км'}
+  };
+  const SPECIAL = {'7700':'БД','7600':'БР','7500':'БН','2000':'КН'};
+  const POSITIONS = ['F1','C1','A1','C2','A2','C4','A4','X','B1','D1','B2','D2','B4','D4','F2'];
+  const DATA_POSITIONS = POSITIONS.filter(id => !['F1','F2','X'].includes(id));
+  const GROUPS = ['A','B','C','D'];
+  const WEIGHTS = [4,2,1];
+  const RBS_STEP = 1.45;
+  const RBS_WIDTH = 0.45;
+  const F2 = 20.3;
+  const SPI_OFFSET = 4.35;
+  const UVD_SYMBOL = 8;
+  const UVD_WIDTH = 4;
+  const UVD_LENGTH = 363;
+  const UVD_WORD_BITS = 20;
+  const UVD_WORD_TIME = UVD_WORD_BITS*UVD_SYMBOL;
+  const UVD_T0 = UVD_LENGTH-2*UVD_WORD_TIME;
+  const UVD_KEY_EXAMPLE = [1,1,0];
+  const UVD_KEY_START = UVD_T0-UVD_KEY_EXAMPLE.length*UVD_SYMBOL;
+  const UVD_RK2_TIME = 6;
+  const C_KM_PER_US = .299792458;
+  const TIMELINE_ZOOMS = [1,2,4];
+  const UVD_HEIGHT = [
+    {name:'Десятки км',short:'10 км',length:2,max:3,color:'#1b5b88'},
+    {name:'Километры',short:'1 км',length:4,max:9,color:'#1b5b88'},
+    {name:'Сотни метров',short:'100 м',length:4,max:9,color:'#1b5b88'},
+    {name:'Десятки метров',short:'10 м',length:4,max:9,color:'#1b5b88'}
+  ];
+  const UVD_ZK2 = [...UVD_HEIGHT,
+    {name:'Давление',short:'15',length:1,color:'#674989'},
+    {name:'Бедствие',short:'16',length:1,color:'#9c3548'},
+    {name:'Топливо',short:'17–20',length:4,color:'#9d471e'}
+  ];
+  const FUEL = [5,10,15,20,25,30,35,40,45,50,60,70,80,90,100];
+  const GRAY_COARSE = ['D2','D4','A1','A2','A4','B1','B2','B4'];
+  const GRAY_FINE = ['C1','C2','C4'];
+  const GRAY_FINE_WORDS = [null,1,3,2,6,4];
+  const FAULTS = ['ПРМ','ДШ','Ш','ПРД'];
+  const CONTROL_STAGES = ['ПРМ','ДШ','СУ','Ш','ПРД'];
+  const ACTION_TIME = {RBS:20000,УВД:50000};
+  const DEFAULT_CODE = '0564';
+  const MODEL_MAX_ALT = 45000;
+  const DEG = Math.PI / 180;
+  const RADAR_RADIUS = 123;
+  const REQUEST_BASELINE = 78;
+  const REQUEST_MAX_HEIGHT = 35;
+  const MAIN_LOBE = {center:0, halfWidth:7, peak:1, edge:.72};
+  const SIDE_LOBES = [
+    {center:37, halfWidth:13, peak:.36, edge:0},
+    {center:-37, halfWidth:13, peak:.36, edge:0},
+    {center:94, halfWidth:15, peak:.23, edge:0},
+    {center:-94, halfWidth:15, peak:.23, edge:0}
+  ];
+  const format = (number, digits=0) => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits}).format(number);
+  const pad = (number, length) => String(number).padStart(length,'0');
+  const clamp = (number, low, high) => Math.min(high,Math.max(low,number));
+  const mod = (number, base) => ((number % base) + base) % base;
+  const meters = feet => feet * 0.3048;
+  const validSquawk = code => /^[0-7]{4}$/.test(code);
+  const validBoard = value => /^[0-9]{5}$/.test(value);
+  const nearestFuel = amount => FUEL.reduce((best,value) => Math.abs(value-amount) < Math.abs(best-amount) ? value : best);
+
+  // Codec and simulation functions are independent of the interface.
+  function encodeSquawk(code) {
+    if (!validSquawk(code)) throw new RangeError('Требуются четыре цифры 0–7');
+    return Object.fromEntries(GROUPS.flatMap((group,index) =>
+      WEIGHTS.map(weight => [group+weight,(Number(code[index]) & weight) !== 0])));
+  }
+
+  function decodeSquawk(bits) {
+    return GROUPS.map(group => WEIGHTS.reduce((value,weight) => value + (bits[group+weight] ? weight : 0),0)).join('');
+  }
+
+  function encodeBoard(board) {
+    if (!validBoard(board)) throw new RangeError('Требуются пять десятичных цифр');
+    return [...board].flatMap(digit => [...Number(digit).toString(2).padStart(4,'0')].map(Number));
+  }
+
+  function decodeBoard(bits) {
+    if (bits.length !== 20) return null;
+    const digits = Array.from({length:5},(_,i) => parseInt(bits.slice(i*4,i*4+4).join(''),2));
+    return digits.every(digit => digit <= 9) ? digits.join('') : null;
+  }
+
+  function grayToBinary(word) {
+    let binary = word;
+    for (let mask = word >> 1; mask; mask >>= 1) binary ^= mask;
+    return binary;
+  }
+
+  function encodeGillham(feet) {
+    if (!Number.isInteger(feet/100) || feet < -1000 || feet > 126700) throw new RangeError('Высота вне сетки 100 фут');
+    const index = feet/100 + 13;
+    const coarse = Math.floor((index-1)/5);
+    const step = (index-1)%5+1;
+    const fine = coarse%2 ? 6-step : step;
+    const bits = Object.fromEntries(DATA_POSITIONS.map(id => [id,false]));
+    for (const [positions,word] of [[GRAY_COARSE,coarse^(coarse>>1)],[GRAY_FINE,GRAY_FINE_WORDS[fine]]]) {
+      positions.forEach((id,i) => { bits[id] = Boolean(word & (1 << (positions.length-i-1))); });
+    }
+    return bits;
+  }
+
+  function decodeGillham(bits) {
+    if (bits.D1) return null;
+    const word = positions => positions.reduce((acc,id) => (acc << 1) | Number(Boolean(bits[id])),0);
+    const coarse = grayToBinary(word(GRAY_COARSE));
+    const fine = GRAY_FINE_WORDS.indexOf(word(GRAY_FINE));
+    if (fine < 1) return null;
+    const altitude = (coarse*5+(coarse%2 ? 6-fine : fine)-13)*100;
+    return altitude >= -1000 ? altitude : null;
+  }
+
+  function changedBits(before,after) {
+    return DATA_POSITIONS.filter(id => Boolean(before[id]) !== Boolean(after[id]));
+  }
+
+  function requestPulses(gap, suppressionOff) {
+    return [
+      {id:'P1',time:0,width:.8,present:true},
+      {id:'P2',time:2,width:.8,present:!suppressionOff},
+      {id:'P3',time:gap,width:.8,present:true}
+    ];
+  }
+
+  function rbsPulses(bits, spi) {
+    const pulses = POSITIONS.map((id,i) => ({
+      id,time:id==='F2' ? F2 : i*RBS_STEP,
+      width:RBS_WIDTH,present:id==='F1' || id==='F2' || Boolean(bits[id])
+    }));
+    if (spi) pulses.push({id:'SPI',time:F2+SPI_OFFSET,width:RBS_WIDTH,present:true});
+    return pulses;
+  }
+
+  function wordBits(value,width) {
+    return [...value.toString(2).padStart(width,'0')].map(Number);
+  }
+
+  function readWord(bits) {
+    return bits.reduce((word,bit) => word*2+bit,0);
+  }
+
+  function encodeUvdProfile(flight) {
+    const std = flight.pressure==='STD';
+    const heightDm = flight.uvdHeightDm ?? Math.round(meters(flight.alt)/10);
+    if (!Number.isInteger(heightDm) || heightDm<0 || heightDm>3999) throw new RangeError('Высота ЗК2 вне диапазона');
+    const fuel = nearestFuel(flight.fuel);
+    const fuelGrade = FUEL.indexOf(fuel)+1;
+    const digits = [...pad(heightDm,4)].map(Number);
+    const heightBits = UVD_HEIGHT.flatMap(({length},i) => wordBits(digits[i],length));
+    return {
+      fields:{heightDm,std,emergency:flight.emergency,fuel,fuelGrade},
+      bits:[...heightBits,Number(std),Number(flight.emergency),...wordBits(fuelGrade,4)]
+    };
+  }
+
+  function decodeUvdProfile(bits) {
+    let index = 0;
+    let heightDm = 0;
+    for (const {name,length,max} of UVD_HEIGHT) {
+      const digit = readWord(bits.slice(index,index+length));
+      if (digit>max) throw new RangeError(name+': получилось '+digit+'. Допустимая цифра от 0 до '+max+'.');
+      heightDm = heightDm*10+digit;
+      index += length;
+    }
+    const fuelGrade = readWord(bits.slice(16,20));
+    if (fuelGrade===0) throw new RangeError('Топливо: допустимы номера градаций от 1 до 15.');
+    return {heightDm,std:Boolean(bits[14]),emergency:Boolean(bits[15]),fuel:FUEL[fuelGrade-1],fuelGrade};
+  }
+
+  function radarDelay(rangeKm) {
+    return 2*rangeKm/C_KM_PER_US;
+  }
+
+  function replyLength(durationUs) {
+    return C_KM_PER_US*durationUs/2;
+  }
+
+  function activePulse(bit, slot) {
+    return {time:slot*UVD_SYMBOL+(bit ? 0 : UVD_WIDTH),width:UVD_WIDTH};
+  }
+
+  function angleFromAxis(bearing,axis) {
+    return mod(bearing-axis+180,360)-180;
+  }
+
+  function lobeGain(lobe,fraction) {
+    return lobe.peak*(lobe.edge+(1-lobe.edge)*Math.cos(fraction*Math.PI/2));
+  }
+
+  function lobeLevel(lobe,offset) {
+    const fraction = Math.abs(angleFromAxis(offset,lobe.center))/lobe.halfWidth;
+    return fraction<1 ? lobeGain(lobe,fraction) : 0;
+  }
+
+  function antennaResponse(offset, suppressionOff) {
+    const main = lobeLevel(MAIN_LOBE,offset);
+    const side = Math.max(...SIDE_LOBES.map(lobe => lobeLevel(lobe,offset)));
+    const p1 = Math.max(main,side);
+    const p3 = p1*.92;
+    const p2 = suppressionOff ? 0 : .39+.02*Math.cos(offset*DEG);
+    return {p1,p2,p3,accept:p1>p2 && p3>p2,main:main>0,sidelobe:side>0};
+  }
+
+  function compatibilityReason(s,mode=s.mode,query) {
+    const transponder = TRANSPONDERS[s.type];
+    if (!transponder.modes.includes(mode)) {
+      if (mode==='RBS' && transponder.modes.includes('S')) return 'Ответ S-ответчика на запросы A/C не описан в конспектах';
+      return 'Класс «'+transponder.label+'» не поддерживает '+MODE[mode].label;
+    }
+    if (mode==='RBS' && query==='C' && s.type==='a') return 'Ответчик «только A» не отвечает на запрос C';
+    return '';
+  }
+
+  function available(s) {
+    return s.power && !compatibilityReason(s);
+  }
+
+  function primaryVisible(s) {
+    const radar = RADARS[s.radar];
+    return s.range >= radar.min && s.range <= radar.max;
+  }
+
+  function receptionProblem(s,mode=s.mode,query) {
+    if (!s.power) return 'Ответчик выключен';
+    const incompatible = compatibilityReason(s,mode,query);
+    if (incompatible) return incompatible;
+    if (!primaryVisible(s)) return 'Цель вне дальности локатора';
+    if (s.faults.some(Boolean)) return 'Неисправен блок ответчика';
+    return '';
+  }
+
+  function replyReason(s,mode=s.mode,query) {
+    const problem = receptionProblem(s,mode,query);
+    if (problem) return problem;
+    if (mode==='S') return modeSReception(s) ? '' : S_AWAITING;
+    if (!antennaResponse(s.offset,s.suppressionOff).accept) return 'Запрос подавлен или сигнал слабый';
+    return '';
+  }
+
+  function activeId(s,mode,time) {
+    return s.until[mode] > time;
+  }
+
+  function packet(s,mode,query,time) {
+    const identification = activeId(s,mode,time);
+    if (mode === 'RBS') {
+      const bits = query==='A' ? encodeSquawk(s.squawk) : encodeGillham(s.alt);
+      return {
+        pulses:rbsPulses(bits,identification),
+        bits,
+        decoded:query==='A' ? {squawk:decodeSquawk(bits),spi:identification} : {altFt:decodeGillham(bits),spi:identification}
+      };
+    }
+    if (mode!=='УВД') throw new RangeError('Для этого режима кодирование ответа не задано');
+    const profile = encodeUvdProfile(s);
+    const bits = query==='ЗК1' ? encodeBoard(s.board) : profile.bits;
+    const flags = {sign:identification,emergency:s.emergency};
+    return {
+      bits,
+      decoded:query==='ЗК1' ? {board:decodeBoard(bits),...flags} : {...decodeUvdProfile(bits),...flags}
+    };
+  }
+
+  function xy(range,bearing) {
+    return {east:range*Math.sin(bearing*DEG),north:range*Math.cos(bearing*DEG)};
+  }
+
+  function fromXY(east,north) {
+    return {range:Math.hypot(east,north),bearing:mod(Math.atan2(east,north)/DEG,360)};
+  }
+
+  function observe(s,time,responseTime=time) {
+    const primary = primaryVisible(s);
+    if (s.mode==='S') {
+      const decoded = replyReason(s) ? null : modeSReception(s);
+      return {time,mode:s.mode,primary,decoded,alt:s.alt,range:s.range,bearing:s.bearing,...xy(s.range,s.bearing)};
+    }
+    const replies = MODE[s.mode].codes.filter(({id}) => !replyReason(s,s.mode,id));
+    const decoded = replies.length ? Object.assign({},...replies.map(({id}) => packet(s,s.mode,id,responseTime).decoded)) : null;
+    return {time,mode:s.mode,primary,decoded,alt:s.alt,range:s.range,bearing:s.bearing,...xy(s.range,s.bearing)};
+  }
+
+  function deriveTrack(current,previous) {
+    if (!current?.primary || !previous?.primary || current.time <= previous.time) return {};
+    const difference = fromXY(current.east-previous.east,current.north-previous.north);
+    const hours = (current.time-previous.time)/3600000;
+    const sameDatum = current.mode === previous.mode && current.decoded?.std === previous.decoded?.std;
+    const value = current.decoded?.altFt ?? current.decoded?.heightDm ?? current.decoded?.reply?.altFt;
+    const past = previous.decoded?.altFt ?? previous.decoded?.heightDm ?? previous.decoded?.reply?.altFt;
+    return {
+      speed:difference.range/hours,
+      heading:difference.range > 1e-8 ? mod(Math.round(difference.bearing),360) : null,
+      tendency:sameDatum && value != null && past != null ? Math.sign(value-past) : 0
+    };
+  }
+
+  function speedText(speed,unit) {
+    if (speed == null || unit==='off') return '';
+    if (unit==='kt') return 'Kt'+Math.round(speed/1.852);
+    // Illustrative fixed sound speed, labelled as a simplification in the editor.
+    if (unit==='mach') return 'M'+(speed/1225.08).toFixed(2);
+    return 'Km'+Math.round(speed);
+  }
+
+  function altitudeText(s,observation) {
+    const data = observation.decoded;
+    if (observation.mode==='УВД') return (data.std ? '' : 'А')+pad(data.heightDm,4);
+    const relative = data.altFt < s.transition;
+    const feet = data.altFt - (relative ? s.qfeOffset : 0);
+    const flightLevel = feet < 0 ? 'F−'+pad(Math.abs(feet/100),3) : 'F'+pad(feet/100,3);
+    return (s.altUnit==='m' ? format(Math.round(meters(feet)))+' м' : flightLevel)+(relative ? '∗' : '');
+  }
+
+  function sphericalCoordinates(point) {
+    // Schematic site at 0°,0° with a spherical Earth. This is display-only.
+    const delta = point.range/6371;
+    const bearing = point.bearing*DEG;
+    const lat = Math.asin(Math.sin(delta)*Math.cos(bearing))/DEG;
+    const lon = Math.atan2(Math.sin(bearing)*Math.sin(delta),Math.cos(delta))/DEG;
+    return [lat,lon];
+  }
+
+  const S_WINDOW = 35;
+  const S_REQUEST_PULSES = ['P2','P1','P3'];
+  const S_NEIGHBORS = [
+    {mode:'A',bearingOffset:-27,squawk:'3142'},
+    {mode:'C',bearingOffset:30,altFt:14700}
+  ];
+  const DEFAULT_S_ADDRESS = 'A12BCD';
+  const validSAddress = value => /^[0-9A-F]{6}$/i.test(value);
+
+  function sNeighborCode(aircraft) {
+    return aircraft.squawk ?? format(aircraft.altFt)+' фут';
+  }
+
+  function sAddressBits(address) {
+    if (!validSAddress(address)) throw new RangeError('Требуются шесть шестнадцатеричных цифр');
+    return pad(Number.parseInt(address,16).toString(2),24);
+  }
+
+  function decodeSAddress(bits) {
+    if (!/^[01]{24}$/.test(bits)) throw new RangeError('Требуются 24 двоичных разряда');
+    return pad(Number.parseInt(bits,2).toString(16).toUpperCase(),6);
+  }
+
+  function createModeSState(address=DEFAULT_S_ADDRESS) {
+    return {address,detected:null,request:null,reply:null};
+  }
+
+  function receiveSquitter(scene) {
+    const detected = decodeSAddress(sAddressBits(scene.address));
+    return {...scene,detected,request:null,reply:null};
+  }
+
+  function addressModeS(scene,address,altitude) {
+    if (scene.detected!==address || address!==scene.address) return scene;
+    return {
+      ...scene,
+      request:{address,bits:sAddressBits(address),pulses:S_REQUEST_PULSES,suppression:S_WINDOW},
+      reply:{address,flight:'AFL 014',altFt:altitude}
+    };
+  }
+
+  function modeSReception(s) {
+    if (s.s.detected!==s.s.address) return null;
+    return {address:s.s.detected,reply:s.s.reply};
+  }
+
+  const timeNow = () => performance.now();
+  const state = {
+    mode:'УВД',type:'domestic',power:true,squawk:DEFAULT_CODE,board:'64016',
+    domesticQuery:'ЗК1',international:'A',s:createModeSState(),
+    call:'AFL 014',emergency:false,until:{RBS:0,УВД:0},faults:FAULTS.map(() => false),
+    checkStart:null,checkStep:-1,checkDone:false,
+    alt:12600,trend:0,pressure:'STD',fuel:63,bearing:265,range:149,speed:510,heading:50,
+    radar:'krona',period:6,linked:false,line4:true,notice:'',sector:'П3',
+    assigned:'',handoff:'',fix:'',altUnit:'ft',speedUnit:'kmh',coord:'polar',
+    aircraft:'',origin:'',destination:'',transition:0,qfeOffset:0,
+    offset:0,suppressionOff:false,zoom:1,compare:false,query:'ЗК1',phase:0,highlight:'',
+    history:[],scanNumber:1,scanStart:timeNow(),scanOrigin:0,paused:false,scanProgress:0,positionEdited:false,
+    source:null,
+    lastGillham:[],lastGillhamPair:null,mission4:false,rejectedEight:false,milestones:{lostPlan:false},
+    differences:false,diagramNode:'',drag:null,detailed:false,previousSquawk:DEFAULT_CODE,uvdHeightDm:null,uvdError:null
+  };
+
+  function element(tag,text,className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function button(text,listener,options={}) {
+    const node = element('button',text);
+    node.type = 'button';
+    if (options.label) node.setAttribute('aria-label',options.label);
+    if (options.title) node.title = options.title;
+    if (options.pressed != null) node.setAttribute('aria-pressed',String(options.pressed));
+    if (options.disabled) node.disabled = true;
+    node.addEventListener('click',listener);
+    return node;
+  }
+
+  function svg(tag,attrs={},text) {
+    const node = document.createElementNS(svgNS,tag);
+    for (const [key,value] of Object.entries(attrs)) if (value != null) node.setAttribute(key,value);
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function explainAbbr(node,value) {
+    const title = ABBR[value];
+    if (!title) {
+      node.append(document.createTextNode(value));
+      return;
+    }
+    const label = element('abbr',value);
+    label.title = title;
+    label.tabIndex = 0;
+    label.setAttribute('aria-label',value+' — '+title);
+    node.append(label);
+  }
+
+  function textAt(id,value) {
+    if ($(id).textContent !== value) $(id).textContent = value;
+  }
+
+  function status(id,text,ok) {
+    textAt(id,text);
+    $(id).dataset.ok = String(ok);
+  }
+
+  function watchInput(id,key,validator,message,accept,onInvalid=()=>{}) {
+    const input = $(id);
+    const error = $(input.getAttribute('aria-describedby'));
+    let accepted = input.value;
+    const validChars = key==='squawk' ? /^[0-7]{0,4}$/ : /^[0-9]{0,5}$/;
+    input.addEventListener('input',() => {
+      const proposed = input.value;
+      if (!validChars.test(proposed)) {
+        const previous = input.dataset.draft ?? accepted;
+        input.value = previous;
+        error.textContent = message(proposed);
+        input.setAttribute('aria-invalid','true');
+        onInvalid(proposed);
+        return;
+      }
+      input.dataset.draft = proposed;
+      const ok = validator(proposed);
+      input.setAttribute('aria-invalid',String(!ok));
+      error.textContent = ok ? '' : message(proposed);
+      if (ok) {
+        accepted = proposed;
+        accept(proposed);
+      }
+    });
+    input.addEventListener('blur',() => {
+      const committed = state[key];
+      if (input.value!==committed) input.value = committed;
+      input.dataset.draft = committed;
+      accepted = committed;
+      input.removeAttribute('aria-invalid');
+      error.textContent = '';
+    });
+  }
+
+  function replaceCodeInput(key,value,except) {
+    for (const id of [key,'quick-'+key]) {
+      if (id===except) continue;
+      const node = $(id);
+      node.value = value;
+      node.dataset.draft = value;
+      node.removeAttribute('aria-invalid');
+      textAt(node.getAttribute('aria-describedby'),'');
+    }
+  }
+
+  function enterCode(code,source) {
+    if (code==='7600' && state.squawk!=='7600') state.previousSquawk = state.squawk;
+    state.squawk = code;
+    replaceCodeInput('squawk',code,source);
+    if (state.detailed) render();
+    else nextScan(timeNow());
+  }
+
+  function applyAltitude(altitude) {
+    state.uvdHeightDm = null;
+    if (altitude === state.alt) return;
+    state.lastGillham = changedBits(encodeGillham(state.alt),encodeGillham(altitude));
+    state.lastGillhamPair = {before:state.alt,after:altitude};
+    state.alt = altitude;
+    state.altitudeEdited = true;
+  }
+
+  function recordScan(time,responseTime) {
+    const observation = observe(state,time,responseTime);
+    const history = state.positionEdited ? [] : state.history;
+    state.history = [observation,...history].slice(0,6);
+    state.positionEdited = false;
+  }
+
+  function nextScan(now) {
+    const elapsed = state.period;
+    const time = (state.history[0]?.time ?? now)+elapsed*1000;
+    if (!state.positionEdited) {
+      const current = xy(state.range,state.bearing);
+      const shift = xy(state.speed*elapsed/3600,state.heading);
+      const next = fromXY(current.east+shift.east,current.north+shift.north);
+      state.range = next.range;
+      state.bearing = next.bearing;
+    }
+    if (!state.altitudeEdited) {
+      const nextAlt = clamp(state.alt+100*state.trend,0,MODEL_MAX_ALT);
+      if (nextAlt!==state.alt) applyAltitude(nextAlt);
+    }
+    state.altitudeEdited = false;
+    state.phase = 1-state.phase;
+    state.scanNumber += 1;
+    state.scanStart = now;
+    state.scanOrigin = state.bearing-state.offset;
+    state.scanProgress = 0;
+    // The scan's sample time advances by one period. Identification uses the live timer.
+    recordScan(time,now);
+    render();
+  }
+
+  function loadExample(number,initial=false) {
+    const first = number===1;
+    const now = timeNow();
+    Object.assign(state,{
+      mode:initial?'УВД':'RBS',international:'A',type:'domestic',power:true,squawk:first ? '7600' : '0564',call:'AFL 014',
+      alt:first ? 34000 : 12600,trend:first ? -1 : 1,range:149,bearing:265,
+      speed:first ? 830 : 510,heading:50,linked:first,line4:!first,sector:first ? 'П3-П1#' : 'П3',
+      notice:'',assigned:first ? 'F320' : '',handoff:first ? 'F320' : '',fix:first ? 'RUBEK' : '',
+      altUnit:'ft',speedUnit:'kmh',coord:'polar',aircraft:'',origin:'',destination:'',
+      transition:0,qfeOffset:0,offset:0,suppressionOff:false,faults:FAULTS.map(() => false),
+      until:{RBS:0,УВД:0},checkStart:null,checkStep:-1,checkDone:false,phase:0,query:initial?'ЗК1':'A',
+      compare:false,highlight:'',paused:!initial,scanProgress:0,scanStart:now,scanNumber:1,
+      source:null,positionEdited:false,altitudeEdited:false,lastGillham:[],lastGillhamPair:null,uvdHeightDm:null,uvdError:null
+    });
+    state.scanOrigin = state.bearing-state.offset;
+    const length = state.speed*state.period/3600;
+    const current = xy(state.range,state.bearing);
+    const shift = xy(length,state.heading);
+    state.history = Array.from({length:5},(_,i) => {
+      const position = fromXY(current.east-shift.east*i,current.north-shift.north*i);
+      return observe({...state,...position,alt:state.alt-state.trend*100*i},now-state.period*1000*i);
+    });
+    if (initial) state.trend = 0;
+    state.previousSquawk = DEFAULT_CODE;
+    replaceCodeInput('squawk',state.squawk);
+    render();
+  }
+
+  const SOURCE = {
+    transponder:'передал ответчик',
+    radar:'измерил радиолокатор',
+    system:'посчитала система УВД',
+    plan:'ввёл диспетчер или план полёта'
+  };
+  const datum = (text,key,source,detail,extra={}) => ({text,key,source,detail,...extra});
+
+  function sAltitudeText(feet,unit) {
+    return unit==='m' ? format(Math.round(meters(feet)))+' м' : format(feet)+' фут';
+  }
+
+  function formRows(s,obs,prev) {
+    if (!obs?.decoded || obs.mode!==s.mode || !available(s)) return [];
+    const data = obs.decoded;
+    const track = deriveTrack(obs,prev);
+    const addressed = obs.mode==='S';
+    const tendency = track.tendency;
+    const alert = SPECIAL[data.squawk] ?? (data.emergency ? 'БД' : '');
+    const call = s.linked && !addressed ? s.call.trim() : '';
+    const rbs = obs.mode==='RBS';
+    const hasHeight = rbs ? data.altFt!=null : addressed ? data.reply?.altFt!=null : data.heightDm!=null;
+    const relative = rbs && hasHeight && data.altFt < s.transition;
+    const speed = speedText(track.speed,s.speedUnit);
+    const flight = data.reply?.flight;
+    const identity = addressed
+      ? datum(flight || data.address,'identity','transponder',flight ? 'Номер рейса принят по адресному запросу S.' : '24-битовый адрес ВС.')
+      : call ? datum(call,'identity','plan','Опознавательный индекс из привязанного плана полёта.')
+      : datum(rbs ? data.squawk : data.board,'identity','transponder',rbs ? 'Принят по запросу A.' : 'Бортовой номер получен по ЗК1. Вид строки условный.',{approx:!rbs});
+    const rows = [
+      [s.notice && datum(s.notice,'notice','system','Системное сообщение. В тренажёре текст задаёт диспетчер.')],
+      [
+        identity,
+        alert && ' ',
+        alert && datum('['+alert+']','alert','transponder',ABBR[alert]+(rbs ? ' · специальный squawk.' : ' · признак АВАРИЯ.'),{alert:true}),
+        s.sector && ' ',
+        s.sector && datum(s.sector,'sector','system','Индекс сектора УВД. В тренажёре задаётся в панели формуляра.')
+      ],
+      [
+        hasHeight && datum(addressed ? sAltitudeText(data.reply.altFt,s.altUnit) : altitudeText(s,obs),
+          'altitude','transponder',addressed ? 'Барометрическая высота принята по адресному запросу S.' :
+            relative ? 'Ответчик передал STD. Система пересчитала высоту в QFE, положение ∗ условно.' :
+            rbs ? 'Высота принята по C в футах STD, наземная система может перевести её в метры.' : 'Высота по ЗК2 в десятках метров. А обозначает QFE.',{approx:relative}),
+        tendency && datum(tendency>0 ? '↑' : '↓','trend','system','Знак разности двух последовательных отсчётов высоты.'),
+        datum(s.assigned || '???','assigned','plan',s.assigned ? 'Заданная диспетчером высота или эшелон.' : 'Заданная высота не назначена.'),
+        speed && ' ',
+        speed && datum(speed,'speed','system','Длина вектора между соседними отметками, делённая на время между обзорами.')
+      ],
+      [
+        s.handoff && datum(s.handoff,'handoff','plan','Эшелон передачи управления.'),
+        s.handoff && s.fix && ' ',
+        s.fix && datum(s.fix,'fix','plan','Следующая точка, точка передачи или аэродром посадки.')
+      ],
+      []
+    ];
+    if (s.line4) {
+      const fields = [];
+      if (s.coord==='polar') {
+        fields.push(datum('а'+pad(mod(Math.round(obs.bearing),360),3),'bearing','radar','Азимут отметки относительно РЛС.'),
+          datum('д'+Math.round(obs.range),'range','radar','Дальность по отметке относительно РЛС.'));
+      }
+      if (s.coord==='geo') {
+        const [lat,lon] = sphericalCoordinates(obs);
+        fields.push(datum(format(lat,3)+'° / '+format(lon,3)+'°','geo','system',
+          'Координаты рассчитаны от условной позиции РЛС.',{approx:true}));
+      }
+      if (track.heading!=null) fields.push(datum('к'+pad(track.heading,3),'heading','system',
+        'Направление вектора между соседними отметками.'));
+      if (s.aircraft) fields.push(datum(s.aircraft,'aircraft','plan','Тип воздушного судна из плана.'));
+      if (s.origin) fields.push(datum(s.origin,'origin','plan','Аэродром вылета из плана.'));
+      if (s.destination) fields.push(datum(s.destination,'destination','plan','Аэродром посадки из плана.'));
+      rows[4] = fields.flatMap((field,i) => i ? [' ',field] : [field]);
+    }
+    return rows;
+  }
+
+  function selectedSource(fields) {
+    const field = fields.find(item => item.key===state.source);
+    const target = $('source');
+    const approximations = fields.filter(item => item.approx);
+    if (field) {
+      const chip = element('b',SOURCE[field.source]);
+      target.replaceChildren(chip,document.createTextNode(' · '+field.detail));
+      return;
+    }
+    if (approximations.length) {
+      const tag = element('span','упрощение','tag');
+      target.replaceChildren(tag,document.createTextNode(' '+approximations.map(item =>
+        item.key==='identity' ? 'Вид строки 1 УВД условный.' :
+          item.key==='altitude' ? 'Положение ∗ условно.' : 'Позиция РЛС условная.').join(' ')));
+      return;
+    }
+    target.textContent = fields.length ? 'Выберите поле формуляра' : '';
+  }
+
+  function renderForm() {
+    const [obs,prev] = state.history;
+    const rows = formRows(state,obs,prev);
+    const fields = rows.flat().filter(value => value && typeof value==='object');
+    const target = $('form');
+    const signature = JSON.stringify(rows);
+    if (target.dataset.signature !== signature) {
+      const focused = root.activeElement?.dataset.field;
+      target.dataset.signature = signature;
+      target.replaceChildren();
+      if (!rows.length) {
+        target.append(element('p','Формуляр отсутствует','source'));
+      }
+      rows.forEach((row,index) => {
+        if (!row.some(Boolean)) return;
+        const line = element('div',null,'form-row');
+        line.setAttribute('aria-label','Строка '+index);
+        line.dataset.line = index;
+        for (const item of row.filter(Boolean)) {
+          if (typeof item==='string') {
+            line.append(document.createTextNode(item));
+            continue;
+          }
+          const field = button(item.text,() => {
+            state.source = item.key;
+            selectedSource(fields);
+          },{label:item.text+' · '+item.detail,title:item.detail});
+          field.dataset.field = item.key;
+          if (item.alert) field.classList.add('alert');
+          line.append(field);
+        }
+        target.append(line);
+      });
+      if (focused && target.querySelector('[data-field="'+focused+'"]')) {
+        target.querySelector('[data-field="'+focused+'"]').focus({preventScroll:true});
+      }
+    }
+    selectedSource(fields);
+  }
+
+  function renderReceived() {
+    const target = $('received');
+    const observation = state.history[0];
+    const decoded = observation?.mode===state.mode && available(state) ? observation.decoded : null;
+    const reason = replyReason(state);
+    const beaconOnly = state.mode==='S' && decoded && !decoded.reply;
+    status('reply-status',reason ? 'Нет ответа' : beaconOnly ? 'Принят сквиттер' : 'Ответ есть',!reason);
+    $('reply-status').title = reason || 'Поддерживаемый режим, ответ разрешён';
+    let rows = [];
+    let message = '';
+    if (!decoded) message = reason || 'Ожидание следующего обзора';
+    else if (state.mode==='S') {
+      rows = [['Адрес · 24 бита',decoded.address]];
+      if (decoded.reply) rows.push(['Номер рейса',decoded.reply.flight],['Барометрическая высота',format(decoded.reply.altFt)+' фут']);
+      else rows.push(['Сквиттер','Принят без запроса']);
+    } else if (state.mode==='RBS') {
+      rows = [
+        ['Squawk',decoded.squawk]
+      ];
+      if (decoded.altFt!=null) rows.push(['Высота STD',format(decoded.altFt)+' фут']);
+      rows.push(['SPI',decoded.spi && activeId(state,'RBS',timeNow()) ? 'принят' : '—']);
+    } else {
+      rows = [
+        ['Бортовой номер',decoded.board],['Высота',format(decoded.heightDm)+' × 10 м'],
+        ['Давление',decoded.std ? 'STD' : 'QFE'],['Остаток топлива',decoded.fuel+' %'],
+        ['Бедствие',decoded.emergency ? 'да' : '—'],
+        ['ЗНАК',decoded.sign && activeId(state,'УВД',timeNow()) ? 'принят' : '—']
+      ];
+    }
+    const signature = JSON.stringify([rows,message]);
+    if (target.dataset.signature===signature) return;
+    target.dataset.signature = signature;
+    target.replaceChildren();
+    if (message) {
+      target.append(element('p',message,'help'));
+      return;
+    }
+    const list = element('dl');
+    for (const [name,value] of rows) {
+      const term = element('dt');
+      explainAbbr(term,name);
+      list.append(term,element('dd',value,'mono'));
+    }
+    target.append(list);
+  }
+
+  function screenPoint(bearing,radius,cx=160,cy=144) {
+    return {x:cx+radius*Math.sin(bearing*DEG),y:cy-radius*Math.cos(bearing*DEG)};
+  }
+
+  function drawLobes(node,cx,cy,radius) {
+    const points = lobe => Array.from({length:25},(_,i) => {
+      const along = i/12-1;
+      const p = screenPoint(lobe.center+along*lobe.halfWidth,radius*lobeGain(lobe,Math.abs(along)),cx,cy);
+      return p.x.toFixed(2)+' '+p.y.toFixed(2);
+    }).join(' L');
+    for (const lobe of [...SIDE_LOBES,MAIN_LOBE]) {
+      const kind = lobe===MAIN_LOBE ? 'main' : 'side';
+      node.append(svg('path',{
+        class:'radar-lobe-'+kind,d:'M'+cx+' '+cy+' L'+points(lobe)+' Z'
+      }));
+    }
+    node.append(svg('line',{class:'radar-beam-axis',x1:cx,y1:cy,x2:cx,y2:cy-radius}));
+  }
+
+  function setupRadarGrid() {
+    const grid = $('radar-grid');
+    for (const ratio of [.25,.5,.75]) grid.append(svg('circle',{cx:160,cy:144,r:RADAR_RADIUS*ratio,fill:'none',stroke:'var(--border)'}));
+    for (let a=0;a<360;a+=15) {
+      const p1 = screenPoint(a,a%90===0 ? 0 : 117);
+      const p2 = screenPoint(a,RADAR_RADIUS);
+      grid.append(svg('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:'#a8b8c5'}));
+    }
+    for (const [a,name] of [[0,'000'],[90,'090'],[180,'180'],[270,'270']]) {
+      const p = screenPoint(a,137);
+      grid.append(svg('text',{x:p.x,y:p.y+3,'text-anchor':'middle',fill:'var(--muted)','font-size':9,'font-family':'monospace'},name));
+    }
+  }
+
+  function moveNode(node,p) {
+    node.setAttribute('transform','translate('+p.x+' '+p.y+')');
+  }
+
+  function renderRadar() {
+    const [obs,...past] = state.history;
+    const radar = RADARS[state.radar];
+    const toPoint = p => screenPoint(p.bearing,clamp(p.range/radar.max,0,1)*RADAR_RADIUS);
+    const addressed = state.mode==='S';
+    textAt('radar-range','до '+radar.max+' км');
+    textAt('scan-label','Обзор '+pad(state.scanNumber,2));
+    const show = Boolean(obs?.primary);
+    const secondary = Boolean(show && obs.mode===state.mode && obs.decoded && available(state));
+    textAt('radar-key',!show ? 'вне зоны' : secondary ? 'вторичная отметка' : addressed ? 'ожидание сквиттера S' : 'первичная отметка');
+    $('target').toggleAttribute('hidden',addressed && !secondary);
+    $('target').style.opacity = show ? '1' : '.35';
+    if (obs) moveNode($('target'),toPoint(obs));
+    $('primary-mark').toggleAttribute('hidden',secondary);
+    $('secondary-mark').toggleAttribute('hidden',!secondary);
+    const identified = obs?.decoded?.spi || obs?.decoded?.sign;
+    $('identify-ring').toggleAttribute('hidden',!(secondary && activeId(state,state.mode,timeNow()) && identified));
+    const showNeighbors = addressed && !state.s.request;
+    $('radar-s-neighbors').toggleAttribute('hidden',!showNeighbors);
+    if (showNeighbors) {
+      for (const aircraft of S_NEIGHBORS) {
+        const id = 'radar-s-'+aircraft.mode.toLowerCase();
+        const point = toPoint({bearing:state.bearing+aircraft.bearingOffset,range:state.range*.85});
+        moveNode($(id),point);
+        const label = $(id+'-code');
+        const alignLeft = point.x>215;
+        label.setAttribute('x',alignLeft ? '-7' : '7');
+        label.setAttribute('text-anchor',alignLeft ? 'end' : 'start');
+        textAt(id+'-code',aircraft.mode+' · '+sNeighborCode(aircraft));
+      }
+    }
+    const visibleHistory = past.filter(item => item.primary && (!addressed ||
+      (item.mode==='S' && item.decoded?.address===state.s.detected)));
+    const ghosts = visibleHistory.map((item,i) => {
+      const p = toPoint(item);
+      return svg('circle',{cx:p.x,cy:p.y,r:2,fill:'var(--accent)',opacity:.7-i*.1});
+    });
+    $('trail').replaceChildren(...ghosts);
+    renderMagnifiedTrail(show && (!addressed || secondary) ? [obs,...visibleHistory] : visibleHistory);
+    const preview = $('preview-target');
+    const p = toPoint(state);
+    preview.setAttribute('cx',p.x);
+    preview.setAttribute('cy',p.y);
+    preview.toggleAttribute('hidden',!state.positionEdited || (addressed && !secondary));
+    textAt('period-out',format(state.period,1)+' с');
+    textAt('radar-spec',radar.rangeText+' · угол места '+radar.elev+' · обзор '+radar.period.join('–')+' с · 360° · 1030 / 1090 МГц');
+  }
+
+  function renderMagnifiedTrail(history) {
+    const pane = $('magnified-trail');
+    if (!history.length) {
+      pane.replaceChildren();
+      return;
+    }
+    const newest = history[0];
+    const relative = history.map(item => ({x:item.east-newest.east,y:newest.north-item.north}));
+    const xs = relative.map(point=>point.x), ys = relative.map(point=>point.y);
+    const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys);
+    const scale = Math.min(68/Math.max(.01,xmax-xmin),17/Math.max(.01,ymax-ymin));
+    const points = relative.map(point=>({x:42+(point.x-(xmin+xmax)/2)*scale,y:13+(point.y-(ymin+ymax)/2)*scale}));
+    const path = svg('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:'#8799a6','stroke-width':1});
+    const marks = [...points].reverse().map((point,i) =>
+      svg('circle',{cx:point.x,cy:point.y,r:i===points.length-1 ? 2.8 : 1.8,fill:i===points.length-1 ? 'var(--accent)' : '#8799a6'}));
+    pane.replaceChildren(path,...marks);
+  }
+
+  function svgPoint(node,ev) {
+    const p = node.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    return p.matrixTransform(node.getScreenCTM().inverse());
+  }
+
+  function positionFromRadar(ev) {
+    const p = svgPoint($('radar'),ev);
+    const polar = fromXY(p.x-160,144-p.y);
+    state.bearing = mod(Math.round(polar.bearing),360);
+    state.range = Math.round(clamp(polar.range/RADAR_RADIUS,0,1)*RADARS[state.radar].max);
+    state.positionEdited = true;
+    render();
+  }
+
+  function scopeSvg(className,label,width,height,zoom=state.zoom) {
+    const node = svg('svg',{class:className,viewBox:'0 0 '+width+' '+height,role:'group','aria-label':label});
+    if (zoom>1) {
+      node.style.width = 100*zoom+'%';
+      node.style.maxWidth = 'none';
+    }
+    return node;
+  }
+
+  function axis(node,low,high,y,max,ticks,label='мкс',approximate=[]) {
+    const toX = t => low+(high-low)*t/max;
+    node.append(svg('line',{class:'s-axis',x1:low,x2:high,y1:y,y2:y}));
+    for (const tick of ticks) {
+      const x = toX(tick);
+      node.append(svg('line',{class:'s-grid',x1:x,x2:x,y1:y-47,y2:y+5}));
+      node.append(svg('text',{x,y:y+17,'text-anchor':'middle'},(approximate.includes(tick) ? '≈' : '')+format(tick,2)));
+    }
+    node.append(svg('text',{x:high,y:y+17,'text-anchor':'end'},label));
+    return toX;
+  }
+
+  function pulseRect(node,pulse,toX,y,className='pulse',height=35) {
+    const start = toX(pulse.time);
+    const width = toX(pulse.time+pulse.width)-start;
+    const rect = svg('rect',{x:start,y:y-height,width,height,class:className});
+    node.append(rect);
+    return rect;
+  }
+
+  function pulseInteraction(node,{key,x,y,width,height,label,output,click=null,pressed=null}) {
+    const area = svg('rect',{
+      x,y,width,height,rx:2,class:'hit',tabindex:'0',role:click ? 'button' : 'img',
+      'aria-label':label,'data-pulse':key
+    });
+    if (pressed != null) area.setAttribute('aria-pressed',String(pressed));
+    if (output) area.append(svg('title',{},label));
+    const report = () => { if (output) textAt(output,label); };
+    area.addEventListener('pointerenter',report);
+    area.addEventListener('focus',report);
+    if (click) {
+      area.addEventListener('click',click);
+      area.addEventListener('keydown',ev => {
+        if (!['Enter',' '].includes(ev.key)) return;
+        ev.preventDefault();
+        click();
+      });
+    }
+    node.append(area);
+  }
+
+  function pulseTiming(pulse) {
+    return pulse.id+' · t '+format(pulse.time,2)+' мкс · ширина '+format(pulse.width,2)+' мкс';
+  }
+
+  const requestColumns = {simple:{},detailed:{},common:{}};
+
+  function renderQuery(query,simple=false) {
+    const {id,gap} = query;
+    const output = simple ? 'coding-query-pulse-info' : 'query-info';
+    const svgNode = scopeSvg('','Запрос '+id+' у самолёта',392,115,simple ? 1 : state.zoom);
+    const max = simple ? 24 : gap<=10 ? 11 : gap<=15 ? 16 : 23;
+    const ticks = max===11 ? [0,2,4,6,8,10] : max===16 ? [0,2,4,6,8,10,12,14] : [0,2,5,10,15,20];
+    const toX = axis(svgNode,23,370,REQUEST_BASELINE,max,ticks);
+    const emphasis = !simple && ['queries','frequency','shared'].includes(state.highlight) ? ' highlight' : '';
+    const columns = requestColumns[simple ? 'simple' : 'detailed'];
+    for (const pulse of requestPulses(gap,state.suppressionOff)) {
+      const x = toX(pulse.time);
+      const w = toX(pulse.time+pulse.width)-x;
+      const center = x+w/2;
+      svgNode.append(svg('line',{x1:center,x2:center,y1:43,y2:REQUEST_BASELINE,class:'s-grid'}));
+      const column = pulseRect(svgNode,pulse,toX,REQUEST_BASELINE,(pulse.id==='P2' ? 'pulse-p2' : 'pulse')+emphasis,0);
+      column.dataset.requestPulse = pulse.id;
+      columns[pulse.id.toLowerCase()] = column;
+      svgNode.append(svg('text',{x:center,y:35,'text-anchor':'middle'},pulse.id));
+      const label = pulseTiming(pulse)+' · интервальный код'+(pulse.present ? '' : ' · отключён');
+      pulseInteraction(svgNode,{key:(simple ? 'quick-q' : 'q')+pulse.id,x:x-5,y:23,width:w+10,height:57,label,output});
+    }
+    if (simple) {
+      $('coding-query-wave').replaceChildren(svgNode);
+      textAt(output,'');
+      return;
+    }
+    svgNode.append(svg('text',{x:25,y:13},'P1–P3 = '+format(gap,1)+' мкс'));
+    $('query-wave').replaceChildren(svgNode);
+    textAt('query-heading','Запрос · '+id);
+    const note = state.highlight==='frequency' ? MODE[state.mode].freq : state.suppressionOff ? 'P2 отключён' : 'P2 через 2 мкс после P1';
+    textAt(output,note+'. P2–P3: '+format(gap-2,1)+' мкс. Высота столбцов показывает уровень у самолёта.');
+  }
+
+  function rbsPulseInfo(pulse,query) {
+    if (pulse.id==='X') return 'X · t '+format(pulse.time,2)+' мкс · резервная позиция · 0';
+    if (!DATA_POSITIONS.includes(pulse.id)) {
+      return pulseTiming(pulse)+' · '+(pulse.id==='SPI' ? 'F3 · опознавание' : 'опорный импульс')+' · '+Number(pulse.present);
+    }
+    const group = pulse.id[0];
+    const fields = {A:'тысячи',B:'сотни',C:'десятки',D:'единицы'};
+    const field = query==='A' ? 'squawk · '+fields[group]+' · вес '+pulse.id[1] : 'высота · код Гиллхэма';
+    return pulseTiming(pulse)+' · '+field+' · разряд '+pulse.id+' = '+Number(pulse.present);
+  }
+
+  function toggleRbsPulse(id) {
+    const bits = encodeSquawk(state.squawk);
+    bits[id] = !bits[id];
+    enterCode(decodeSquawk(bits));
+  }
+
+  function renderRbs(query,data,simple=false) {
+    const output = simple ? 'coding-answer-pulse-info' : 'answer-info';
+    const node = scopeSvg(simple ? 'coding-rbs' : 'scope-rbs','Ответ RBS на '+query,630,115,simple ? 1 : state.zoom);
+    const base = 79;
+    const toX = axis(node,24,602,base,27,[0,5,10,15,F2,24.65]);
+    const focusCodes = !simple && ['coding','fields','emergency'].includes(state.highlight);
+    const changed = query==='C' ? state.lastGillham : [];
+    for (const pulse of rbsPulses(data?.bits ?? {},Boolean(data?.decoded.spi))) {
+      const x = toX(pulse.time);
+      const w = toX(pulse.time+pulse.width)-x;
+      const reserved = pulse.id==='X';
+      const editable = Boolean(data && query==='A' && DATA_POSITIONS.includes(pulse.id));
+      const change = changed.includes(pulse.id);
+      if (change) node.append(svg('rect',{x:x-6,y:14,width:w+12,height:65,rx:2,class:'s-mark'}));
+      const emphasis = (focusCodes && DATA_POSITIONS.includes(pulse.id)) || (state.highlight==='identification' && pulse.id==='SPI');
+      pulseRect(node,{...pulse,present:data && pulse.present},toX,base,reserved ? 'reserved' : data && pulse.present ?
+        (change ? 'changed' : 'pulse')+(emphasis ? ' highlight' : '') : change ? 'changed' : 's-slot',change && !pulse.present ? 6 : 35);
+      node.append(svg('text',{x:x+w/2,y:31,'text-anchor':'middle',class:change ? 'highlight' : ''},pulse.id));
+      const label = data || reserved ? rbsPulseInfo(pulse,query)+(change ? ' · изменился' : '') : pulseTiming(pulse)+' · ответ отсутствует';
+      const click = editable ? () => toggleRbsPulse(pulse.id) : null;
+      pulseInteraction(node,{key:(simple ? 'quick-r' : 'r')+pulse.id,x:x-9,y:17,width:w+18,height:65,label,output,click,pressed:editable ? pulse.present : null});
+    }
+    if (!simple && state.highlight==='identification' && !data?.decoded.spi) {
+      pulseRect(node,{time:F2+SPI_OFFSET,width:RBS_WIDTH},toX,base,'uncertain highlight',35);
+      node.append(svg('text',{x:toX(F2+SPI_OFFSET),y:31,'text-anchor':'middle'},'SPI'));
+    }
+    $(simple ? 'coding-answer-wave' : 'answer-wave').replaceChildren(node);
+    if (simple || !data) return;
+    const group = query==='A' ? GROUPS.map((letter,i) => letter+'='+data.decoded.squawk[i]).join('  ') : '';
+    const pair = state.lastGillhamPair;
+    const changeText = changed.length ? ' · '+(changed.length===1 ? 'сменился '+changed[0] : 'сменились '+changed.join(', ')) : ' · измените высоту на 100 фут';
+    textAt('answer-info',query==='A' ? group+(data.decoded.spi ? ' · SPI' : '') : format(data.decoded.altFt)+' фут STD'+changeText+
+      (pair && Math.abs(pair.before-pair.after)>100 ? ' (переход на несколько шагов)' : ''));
+  }
+
+  const UVD_BOARD_COLORS = ['#256a57','#1b5b88','#674989','#9d471e','#9c3548'];
+  const UVD_PREFIX_COLORS = {coordinate:'#256a57',key:'#674989'};
+
+  function uvdFields(query) {
+    return query==='ЗК1' ? UVD_BOARD_COLORS.map((color,i) => ({
+      name:'Декада '+(i+1),short:'Декада '+(i+1),length:4,color
+    })) : UVD_ZK2;
+  }
+
+  function editUvdBit(query,index) {
+    const bits = query==='ЗК1' ? encodeBoard(state.board) : encodeUvdProfile(state).bits;
+    bits[index] ^= 1;
+    state.uvdError = null;
+    try {
+      if (query==='ЗК1') {
+        const board = decodeBoard(bits);
+        if (board===null) {
+          const start = index-index%4;
+          throw new RangeError('Декада '+(start/4+1)+': получилось '+readWord(bits.slice(start,start+4))+'. Допустима цифра от 0 до 9.');
+        }
+        state.board = board;
+        replaceCodeInput('board',board);
+      } else {
+        const decoded = decodeUvdProfile(bits);
+        if (index<14) {
+          applyAltitude(clamp(Math.round(decoded.heightDm*10/.3048/100)*100,0,MODEL_MAX_ALT));
+          state.uvdHeightDm = decoded.heightDm;
+        }
+        if (index===14) state.pressure = decoded.std ? 'STD' : 'QFE';
+        if (index===15) state.emergency = decoded.emergency;
+        if (index>=16) state.fuel = decoded.fuel;
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      state.uvdError = {query,index,message:error.message};
+      render();
+      return;
+    }
+    state.query = MODE[state.mode].codes[query==='ЗК1' ? 0 : 1].id;
+    state.altitudeEdited = true;
+    nextScan(timeNow());
+  }
+
+  function timelineSvg(label,baseWidth,height) {
+    const width = baseWidth*state.zoom;
+    const node = scopeSvg('',label,width,height,1);
+    node.style.minWidth = width+'px';
+    return {node,width};
+  }
+
+  function drawUvdPrefix(node,data,toX,base,output,prefix,compact) {
+    const left = toX(0), key = toX(UVD_KEY_START), end = toX(UVD_T0);
+    const top = base-30;
+    for (const [x,x2,color] of [[left,key,UVD_PREFIX_COLORS.coordinate],[key,end,UVD_PREFIX_COLORS.key]]) {
+      node.append(svg('rect',{x,y:top,width:x2-x,height:30,class:'uvd-conditional',style:'--field:'+color}));
+    }
+
+    const sketchWidth = UVD_WIDTH;
+    const drawCoordinatePulse = (name,time) => {
+      const mark = pulseRect(node,{time,width:sketchWidth},toX,base,'uvd-conditional uvd-coordinate-pulse',27);
+      mark.style.setProperty('--field',UVD_PREFIX_COLORS.coordinate);
+      mark.dataset.coordinatePulse = name;
+      return mark;
+    };
+    const sign = data.decoded.sign;
+    const fronts = sign ? [{name:'ЗНАК',time:0,value:'первый импульс'}] :
+      [{name:'РК1',time:0,value:'опорный фронт'},...(data.decoded.emergency ? [{name:'РК2',time:UVD_RK2_TIME,value:'АВАРИЯ'}] : [])];
+    for (const [i,front] of fronts.entries()) {
+      const x = toX(front.time);
+      const first = front.name==='РК1';
+      if (first) drawCoordinatePulse(front.name,front.time);
+      const mark = svg('line',{x1:x,x2:x,y1:base-28,y2:base,stroke:UVD_PREFIX_COLORS.coordinate,'stroke-width':2,'data-front':front.name,'data-time':front.time});
+      node.append(mark,svg('text',{x:x+2,y:base-35-(i===1 ? 10 : 0),class:'timeline-label'},front.name));
+      pulseInteraction(node,{key:prefix+'front'+i,x:first ? x : x-5,y:base-33,
+        width:first ? toX(front.time+sketchWidth)-x : 11,height:35,
+        label:front.name,output});
+    }
+    if (sign) {
+      const noteX = toX(10);
+      node.append(svg('text',{x:noteX,y:base-10,class:'timeline-label'},'ЗНАК ×2'));
+      pulseInteraction(node,{key:prefix+'coord',x:noteX,y:base-24,width:Math.max(1,key-noteX),height:23,output,
+        label:'ЗНАК',output});
+    } else {
+      // Place the illustrative glyph between the known РК2 front and the key region.
+      const sketchTime = (UVD_RK2_TIME+UVD_KEY_START-sketchWidth)/2;
+      const x = toX(sketchTime);
+      drawCoordinatePulse('РК3',sketchTime).dataset.front = 'РК3';
+      node.append(svg('text',{x,y:base-35,class:'timeline-label'},'РК3'));
+      pulseInteraction(node,{key:prefix+'rk3',x,y:base-31,width:toX(sketchTime+sketchWidth)-x,height:32,output,
+        label:'РК3 · условное положение'});
+    }
+    for (const [i,bit] of UVD_KEY_EXAMPLE.entries()) {
+      const slot = activePulse(bit,i);
+      const time = UVD_KEY_START+slot.time;
+      pulseRect(node,{time,width:slot.width},toX,base,'uvd-conditional',23).style.setProperty('--field',UVD_PREFIX_COLORS.key);
+      const start = toX(UVD_KEY_START+i*UVD_SYMBOL), stop = toX(UVD_KEY_START+(i+1)*UVD_SYMBOL);
+      if (!compact || state.zoom>1) node.append(svg('text',{x:(start+stop)/2,y:base-35,'text-anchor':'middle',class:'timeline-label'},'РП'+(i+1)));
+      pulseInteraction(node,{key:prefix+'key'+i,x:start,y:base-32,width:stop-start,height:34,output,
+        label:'РП'+(i+1),output});
+    }
+  }
+
+  function drawUvdWord(node,query,data,toX,base,{start,repeat,output,prefix,compact}) {
+    const wordEnd = start+UVD_WORD_TIME;
+    const header = repeat ? 'Повтор' : 'Посылка';
+    node.append(svg('text',{x:toX(start)+4,y:base-54},header));
+    node.append(svg('line',{x1:toX(start),x2:toX(start),y1:base-44,y2:base+19,class:'uvd-boundary'}));
+    let index = 0;
+    for (const field of uvdFields(query)) {
+      const first = index;
+      const left = toX(start+first*UVD_SYMBOL), right = toX(start+(first+field.length)*UVD_SYMBOL);
+      const error = state.uvdError;
+      const invalid = error?.query===query && error.index>=first && error.index<first+field.length;
+      const fieldBox = svg('rect',{
+        x:left,y:base-32,width:right-left,height:33,
+        class:'uvd-field'+(invalid ? ' uvd-invalid' : ''),style:'--field:'+field.color,
+        'data-uvd-field':field.name
+      });
+      node.append(fieldBox);
+      if (!compact || field.length>1 || state.zoom>1) {
+        node.append(svg('text',{x:(left+right)/2,y:base-36,'text-anchor':'middle',class:'timeline-label'},field.short));
+      }
+      for (let slot=0;slot<field.length;slot++,index++) {
+        const bitIndex = index;
+        const bit = data.bits[bitIndex];
+        const pulse = activePulse(bit,index);
+        const time = start+pulse.time;
+        const x = toX(start+index*UVD_SYMBOL);
+        const middle = toX(start+index*UVD_SYMBOL+UVD_WIDTH);
+        const width = toX(start+(index+1)*UVD_SYMBOL)-x;
+        node.append(svg('line',{x1:middle,x2:middle,y1:base-29,y2:base,class:'s-grid'}));
+        const impulse = pulseRect(node,{time,width:pulse.width},toX,base,'uvd-data-pulse',24);
+        impulse.style.setProperty('--field',field.color);
+        impulse.dataset.uvdBit = index+1;
+        impulse.dataset.time = time;
+        impulse.dataset.bitValue = bit;
+        impulse.dataset.repeat = Number(repeat);
+        node.append(svg('text',{x:x+width/2,y:base-27,'text-anchor':'middle',class:'timeline-label'},String(index+1)));
+        node.append(svg('text',{x:x+width/2,y:base+15,'text-anchor':'middle',class:'timeline-label'},String(bit)));
+        pulseInteraction(node,{key:prefix+(repeat ? 'repeat' : 'word')+index,x,y:base-32,width,height:49,
+          label:field.name+' · бит '+(index+1),output:null,click:() => editUvdBit(query,bitIndex),pressed:Boolean(bit)});
+      }
+    }
+    node.append(svg('line',{x1:toX(wordEnd),x2:toX(wordEnd),y1:base-32,y2:base+19,class:'uvd-boundary'}));
+  }
+
+  function uvdLegend(query) {
+    const legend = element('div',null,'timeline-legend');
+    const fields = [['Координатный код',UVD_PREFIX_COLORS.coordinate],['Ключевой код',UVD_PREFIX_COLORS.key]];
+    if (query==='ЗК2') for (const field of [UVD_HEIGHT[0],...UVD_ZK2.slice(4)]) {
+      fields.push([field===UVD_HEIGHT[0] ? 'Высота' : field.name,field.color]);
+    }
+    else fields.push(['Декады',UVD_BOARD_COLORS[0]]);
+    for (const [label,color] of fields) {
+      const item = element('span',label);
+      item.style.setProperty('--field',color);
+      legend.append(item);
+    }
+    return legend;
+  }
+
+  function drawUvdTimeline(node,query,data,toX,base,output,prefix,compact=false) {
+    node.append(svg('line',{x1:toX(0),x2:toX(UVD_LENGTH),y1:base,y2:base,class:'s-axis'}));
+    drawUvdPrefix(node,data,toX,base,null,prefix,compact);
+    drawUvdWord(node,query,data,toX,base,{start:UVD_T0,repeat:false,output,prefix,compact});
+    drawUvdWord(node,query,data,toX,base,{start:UVD_T0+UVD_WORD_TIME,repeat:true,output,prefix,compact});
+  }
+
+  function renderUvdEditor(query,data) {
+    const editor = $('uvd-edit');
+    editor.hidden = !data || state.mode!=='УВД' || state.compare;
+    const error = state.uvdError?.query===query ? state.uvdError : null;
+    textAt('uvd-bit-error',error?.message ?? '');
+  }
+
+  function renderUvd(query,data,simple=false) {
+    const pane = $(simple ? 'coding-answer-wave' : 'answer-wave');
+    const output = simple ? 'coding-answer-pulse-info' : 'answer-info';
+    renderUvdEditor(query,data);
+    if (!data) {
+      pane.replaceChildren();
+      return;
+    }
+    const {node,width} = timelineSvg('Ответ УВД '+query+' от начала посылки до конца повтора',1115,145);
+    const toX = axis(node,30,width-31,112,376,[0,6,43,75,107,139,171,203,235,267,299,331,363],'мкс',[43,203,363]);
+    drawUvdTimeline(node,query,data,toX,87,output,simple ? 'quick-u-' : 'uvd-');
+    pane.replaceChildren(uvdLegend(query),node);
+    const d = data.decoded;
+    const message = query==='ЗК1'
+      ? 'По запросу ЗК1 ответчик передаёт бортовой номер '+d.board+'. Для получения высоты и остатка топлива нужен запрос ЗК2.'
+      : 'По запросу ЗК2 ответчик передаёт барометрическую высоту '+format(d.heightDm*10)+' м '+(d.std?'относительно стандартного давления (STD)':'относительно давления на аэродроме (QFE)')+'. Остаток топлива округлён до ближайшей из 15 градаций и составляет '+d.fuel+' %. '+(d.emergency?'Передан сигнал бедствия.':'Сигнал бедствия отсутствует.');
+    textAt(simple ? 'coding-reply-explain' : output,message);
+  }
+
+  function renderComparison(now,query) {
+    const {node,width} = timelineSvg('Запрос, ответ RBS и ответ УВД на одной шкале',890,272);
+    const starts = [0,25,50,100,150,200,250,300,363];
+    const toX = axis(node,101,width-34,245,378,starts,'мкс',[363]);
+    for (const time of starts) {
+      const x = toX(time);
+      node.append(svg('line',{x1:x,x2:x,y1:30,y2:245,class:'s-grid'}));
+    }
+    const index = MODE[state.mode].codes.indexOf(query);
+    const uvQuery = MODE.УВД.codes[index].id;
+    const rbQuery = MODE.RBS.codes[index].id;
+    const output = 'comparison-info';
+    textAt(output,'Нули дорожек совмещены. Высота столбцов запроса показывает уровень сигнала у самолёта.');
+    textAt('comparison-error',state.uvdError?.query===uvQuery ? state.uvdError.message : '');
+    textAt('timeline-zoom','×'+state.zoom);
+    $('timeline-zoom-out').disabled = state.zoom===TIMELINE_ZOOMS[0];
+    $('timeline-zoom-in').disabled = state.zoom===TIMELINE_ZOOMS.at(-1);
+    const requestBase = REQUEST_BASELINE;
+    node.append(svg('text',{x:8,y:requestBase-13},'Запрос '+query.id));
+    node.append(svg('line',{x1:toX(0),x2:toX(query.gap+.8),y1:requestBase,y2:requestBase,class:'s-axis'}));
+    for (const pulse of requestPulses(query.gap,state.suppressionOff)) {
+      const x = toX(pulse.time);
+      const bar = pulseRect(node,pulse,toX,requestBase,pulse.id==='P2' ? 'pulse-p2' : 'pulse',0);
+      bar.dataset.requestPulse = pulse.id;
+      requestColumns.common[pulse.id.toLowerCase()] = bar;
+      node.append(svg('text',{x:x+1,y:requestBase-39-(pulse.id==='P2' ? 11 : 0),class:'timeline-label'},pulse.id));
+      pulseInteraction(node,{key:'comp-q-'+pulse.id,x:x-1,y:requestBase-37,width:Math.max(3,toX(pulse.time+pulse.width)-x+2),height:38,
+        label:'Запрос '+query.id+' · '+pulseTiming(pulse)+' · интервал P1–P3 '+format(query.gap,1)+' мкс',output});
+    }
+    const rbBase = 137, uvBase = 213;
+    node.append(svg('text',{x:8,y:rbBase-13},'RBS · '+rbQuery));
+    node.append(svg('text',{x:8,y:uvBase-13},'УВД · '+uvQuery));
+    const rbReason = replyReason(state,'RBS',rbQuery), uvReason = replyReason(state,'УВД',uvQuery);
+    if (rbReason) node.append(svg('text',{x:toX(0)+5,y:rbBase-10},'Нет ответа · '+rbReason));
+    else {
+      const rb = packet(state,'RBS',rbQuery,now);
+      const end = rb.decoded.spi ? F2+SPI_OFFSET : F2;
+      node.append(svg('line',{x1:toX(0),x2:toX(end+RBS_WIDTH),y1:rbBase,y2:rbBase,class:'s-axis'}));
+      for (const pulse of rb.pulses) {
+        const x = toX(pulse.time);
+        if (pulse.present) pulseRect(node,pulse,toX,rbBase,'pulse',24);
+        const editable = rbQuery==='A' && DATA_POSITIONS.includes(pulse.id);
+        pulseInteraction(node,{key:'comp-r-'+pulse.id,x:x-1,y:rbBase-27,width:Math.max(3,toX(pulse.time+RBS_STEP)-x),height:29,
+          label:rbsPulseInfo(pulse,rbQuery),output,click:editable ? () => toggleRbsPulse(pulse.id) : null,pressed:editable ? pulse.present : null});
+        if (state.zoom===4 || ['F1','F2','SPI'].includes(pulse.id)) {
+          node.append(svg('text',{x,y:rbBase-30-(pulse.id==='SPI' && state.zoom===1 ? 10 : 0),class:'timeline-label'},pulse.id));
+        }
+      }
+    }
+    if (uvReason) node.append(svg('text',{x:toX(0)+5,y:uvBase-10},'Нет ответа · '+uvReason));
+    else drawUvdTimeline(node,uvQuery,packet(state,'УВД',uvQuery,now),toX,uvBase,output,'comp-u-',true);
+    $('comparison-wave').replaceChildren(uvdLegend(uvQuery),node);
+  }
+
+  function currentQuery() {
+    const choices = MODE[state.mode].codes;
+    return state.query==='auto' ? choices[state.phase] : choices.find(item => item.id===state.query);
+  }
+
+  function renderScope() {
+    const time = timeNow();
+    const mode = state.mode;
+    const addressed = mode==='S';
+    textAt('scope-title',addressed ? 'Режим S' : 'Осциллограммы');
+    $('scope-toolbar').hidden = addressed;
+    $('scope-normal').hidden = addressed || state.compare;
+    $('scope-common').hidden = addressed || !state.compare;
+    textAt('scope-intro',addressed ? 'Запрос S адресный. Форма импульсов в конспектах не указана.' :
+      'Интервал P1–P3 задаёт запрос, позиции импульсов кодируют ответ.');
+    if (addressed) return;
+    const active = currentQuery();
+    $('alternate-uvd').hidden = mode!=='УВД';
+    $('alternate-uvd').setAttribute('aria-pressed',String(state.query==='auto'));
+    $('reserved-query').hidden = mode!=='RBS';
+    textAt('sequence',mode==='RBS' ? 'Цикл обзора A → C' : 'ЗК1 → ЗК2 → ЗК1 …');
+    $('compare').setAttribute('aria-pressed',String(state.compare));
+    $('scope-alt').hidden = mode!=='RBS' || active.id!=='C';
+    textAt('scope-alt-out',format(state.alt)+' фут');
+    const focused = root.activeElement?.getAttribute('data-pulse');
+    const reason = replyReason(state,mode,active.id);
+    const identification = activeId(state,mode,time);
+    const signature = JSON.stringify([mode,active.id,state.highlight,state.zoom,state.compare,state.suppressionOff,reason,
+      state.squawk,state.alt,state.board,state.pressure,state.emergency,state.fuel,state.lastGillham,
+      identification,activeId(state,'RBS',time),activeId(state,'УВД',time),state.type,state.uvdHeightDm,state.uvdError]);
+    if ($('scope').dataset.signature===signature) return;
+    $('scope').dataset.signature = signature;
+    if (state.compare) {
+      $('uvd-edit').hidden = true;
+      renderComparison(time,active);
+      if (focused) root.querySelector('[data-pulse="'+focused+'"]')?.focus({preventScroll:true});
+      return;
+    }
+    renderQuery(active);
+    textAt('answer-heading','Ответ '+mode+' · '+active.id);
+    const data = reason ? null : packet(state,mode,active.id,time);
+    if (mode==='RBS') {
+      $('uvd-edit').hidden = true;
+      renderRbs(active.id,data);
+    } else renderUvd(active.id,data);
+    if (reason) textAt('answer-info','Нет ответа · '+reason);
+    if (focused) root.querySelector('[data-pulse="'+focused+'"]')?.focus({preventScroll:true});
+  }
+
+  function setupBeam() {
+    const target = $('barplot');
+    for (const id of ['P1','P2','P3']) {
+      const row = element('label');
+      const value = element('output');
+      value.id = 'amp-value-'+id;
+      const meter = element('meter');
+      meter.id = 'amp-'+id;
+      meter.min = 0;
+      meter.max = 1;
+      meter.setAttribute('aria-label','Относительная амплитуда '+id);
+      row.append(element('span',id,'mono'),meter,value);
+      target.append(row);
+    }
+  }
+
+  function renderBeam() {
+    const {p1,p2,p3,accept,sidelobe} = antennaResponse(state.offset,state.suppressionOff);
+    for (const [id,value] of [['P1',p1],['P2',p2],['P3',p3]]) {
+      $('amp-'+id).value = value;
+      textAt('amp-value-'+id,format(value,2));
+    }
+    const reason = replyReason(state);
+    const relation = accept ? 'P1 и P3 > P2' : state.suppressionOff ? 'вне лепестков' : 'P2 > P1 и P3';
+    const result = reason ? 'МОЛЧИТ · '+(reason==='Запрос подавлен или сигнал слабый' ? relation : reason) :
+      'ОТВЕТ · '+relation+(sidelobe ? ' · ложный ответ' : '');
+    status('beam-verdict',result,!reason);
+    $('p2-ring').toggleAttribute('hidden',state.suppressionOff);
+    textAt('offset-out',format(state.offset)+'°');
+    textAt('beam-range-out',format(state.range,1)+' км');
+    const delay = radarDelay(state.range);
+    textAt('delay','Задержка распространения t = 2R/c ≈ '+format(delay,2)+' мкс');
+  }
+
+  function renderRadarSignal(radarAngle) {
+    const offset = angleFromAxis(state.bearing,radarAngle);
+    const levels = antennaResponse(offset,state.suppressionOff);
+    const columns = requestColumns[state.compare ? 'common' : state.detailed ? 'detailed' : 'simple'];
+    for (const pulse of ['p1','p2','p3']) {
+      const meter = $('radar-'+pulse);
+      const readable = Math.round(levels[pulse]*100)/100;
+      if (meter.value!==readable) meter.value = readable;
+      const column = columns[pulse];
+      const height = readable*REQUEST_MAX_HEIGHT;
+      if (column && Number(column.getAttribute('height'))!==height) {
+        column.setAttribute('y',REQUEST_BASELINE-height);
+        column.setAttribute('height',height);
+      }
+    }
+    const lobe = levels.main ? 'Главный луч' : levels.sidelobe ? 'Боковой лепесток' : 'Вне лепестков';
+    const relation = state.suppressionOff ? 'P2 отключён' : levels.main ? 'P1 и P3 > P2' : 'P2 > P1 и P3';
+    textAt('radar-beam-verdict',lobe+' · '+relation);
+    $('radar-beam-verdict').toggleAttribute('data-main',levels.main);
+  }
+
+  function rotate(now) {
+    const phase = state.paused ? state.scanProgress : clamp((now-state.scanStart)/(state.period*1000),0,1);
+    const angle = reduceMotion.matches ? 0 : phase*360;
+    const radarAngle = mod(state.scanOrigin+angle,360);
+    $('sweep').setAttribute('transform','rotate('+radarAngle+' 160 144)');
+    $('beam-rotation').setAttribute('transform','rotate('+angle+' 160 140)');
+    renderRadarSignal(radarAngle);
+    const point = screenPoint(angle+state.offset,Math.min(state.range/RADARS[state.radar].max,1)*75+31,160,140);
+    moveNode($('beam-target'),point);
+  }
+
+  function beamFromPointer(ev) {
+    const p = svgPoint($('beam-svg'),ev);
+    const angle = fromXY(p.x-160,140-p.y).bearing;
+    const base = Number($('beam-rotation').getAttribute('transform').match(/rotate\(([-.\d]+)/)?.[1] ?? 0);
+    state.offset = angleFromAxis(Math.round(angle-base),0);
+    render();
+  }
+
+  const BLOCKS = {
+    ao:{x:16,y:45,text:['АО','837,5 / 740'],mode:'УВД',
+      description:'Антенна отечественного диапазона на киле. Принимает 837,5 МГц и излучает на 740 МГц.'},
+    am:{x:16,y:113,text:['АМ','1030 / 1090'],mode:'RBS',
+      description:'Антенна международного диапазона в нижней части фюзеляжа. Принимает 1030 МГц и излучает на 1090 МГц.'},
+    apu:{x:125,y:45,text:['АП','УВД'],mode:'УВД',description:'Антенный переключатель отечественного диапазона соединяет антенну с ПРМ или ПРД.'},
+    apr:{x:125,y:113,text:['АП','RBS'],mode:'RBS',description:'Антенный переключатель международного диапазона соединяет антенну с ПРМ или ПРД.'},
+    rxu:{x:234,y:45,text:['ПРМ','837,5 МГц'],mode:'УВД',fault:'ПРМ',description:'Радиоприёмник запроса УВД направляет принятый сигнал на ДШ.'},
+    rxr:{x:234,y:113,text:['ПРМ','1030 МГц'],mode:'RBS',fault:'ПРМ',description:'Радиоприёмник запроса RBS направляет принятый сигнал на ДШ.'},
+    decoder:{x:343,y:79,text:['ДШ','УВД / RBS'],fault:'ДШ',description:'Дешифратор распознаёт код запроса и передаёт результат в схему управления.'},
+    control:{x:452,y:79,text:['СУ'],fault:'СУ',description:'Схема управления запускает шифратор согласно принятому запросу.'},
+    encoder:{x:561,y:79,text:['Ш','УВД / RBS'],fault:'Ш',description:'Шифратор собирает ответную посылку из доступных бортовых данных.'},
+    txu:{x:687,y:45,text:['ПРД','740 МГц'],mode:'УВД',fault:'ПРД',description:'Передатчик излучает ответ УВД на частоте 740 МГц через АО и её переключатель.'},
+    txr:{x:687,y:113,text:['ПРД','1090 МГц'],mode:'RBS',fault:'ПРД',description:'Передатчик излучает ответ RBS на частоте 1090 МГц через АМ и её переключатель.'},
+    sourceCode:{x:205,y:239,text:['Набор кода'],description:'Бортовой набор кода. Для ответа A используется squawk, для ЗК1 — бортовой номер.'},
+    sourceAlt:{x:314,y:239,text:['Баровысотомер'],description:'Поставляет барометрическую высоту в посылки C или ЗК2.'},
+    sourceFuel:{x:423,y:239,text:['Топливомер'],mode:'УВД',description:'Поставляет остаток топлива для ответа ЗК2.'},
+    bridge:{x:561,y:239,text:['БС'],description:'Блок сопряжения передаёт данные бортовых источников в шифратор.'}
+  };
+  const WIRES = [
+    ['ao','apu','M105 66 H125'],['am','apr','M105 134 H125'],
+    ['apu','rxu','M214 66 H234'],['apr','rxr','M214 134 H234'],
+    ['rxu','decoder','M323 66 H332 V92 H343'],['rxr','decoder','M323 134 H332 V108 H343'],
+    ['decoder','control','M432 100 H452'],['control','encoder','M541 100 H561'],
+    ['encoder','txu','M650 93 H667 V66 H687'],['encoder','txr','M650 107 H667 V134 H687'],
+    ['txu','apu','M776 66 H813 V187 H162 V87'],
+    ['txr','apr','M776 134 H798 V170 H188 V155'],
+    ['apu','ao','M125 74 H105'],['apr','am','M125 142 H105'],
+    ['sourceCode','bridge','M249 239 V205 H584 V239'],
+    ['sourceAlt','bridge','M357 239 V216 H603 V239'],
+    ['sourceFuel','bridge','M466 239 V227 H627 V239'],
+    ['bridge','encoder','M605 239 V121']
+  ];
+
+  function setupDiagram() {
+    const pane = $('block-diagram');
+    const node = svg('svg',{class:'diagram',viewBox:'0 0 835 295',role:'group','aria-label':'Схема СРО, по рисунку 2.10'});
+    const defs = svg('defs');
+    const arrow = svg('marker',{id:'sro-diagram-arrow',viewBox:'0 0 8 8',refX:'6',refY:'4',markerWidth:'6',markerHeight:'6',orient:'auto'});
+    arrow.append(svg('path',{d:'M0 0 8 4 0 8Z',fill:'#778a98'}));
+    defs.append(arrow);
+    node.append(defs);
+    for (const [from,to,path] of WIRES) {
+      node.append(svg('path',{class:'s-wire',d:path,'marker-end':'url(#sro-diagram-arrow)','data-from':from,'data-to':to}));
+    }
+    for (const [key,block] of Object.entries(BLOCKS)) {
+      const group = svg('g',{class:'s-node',role:'button',tabindex:'0','data-block':key,
+        'aria-label':block.text.join(' ')+' · '+block.description});
+      group.append(svg('title',{},block.description),svg('rect',{x:block.x,y:block.y,width:89,height:42,rx:5}));
+      for (const [i,line] of block.text.entries()) {
+        group.append(svg('text',{x:block.x+44.5,y:block.y+(block.text.length===1 ? 25 : 17+15*i),'text-anchor':'middle'},line));
+      }
+      const show = () => {
+        state.diagramNode = key;
+        textAt('diagram-info',block.mode==='УВД' && state.type!=='domestic' ? UVD_BRANCH_UNAVAILABLE : block.description);
+      };
+      group.addEventListener('click',show);
+      group.addEventListener('keydown',ev => {
+        if (!['Enter',' '].includes(ev.key)) return;
+        ev.preventDefault();
+        show();
+      });
+      node.append(group);
+    }
+    pane.append(node);
+  }
+
+  function renderDiagram() {
+    const operating = available(state) && state.mode!=='S';
+    const selected = state.mode;
+    const test = state.checkStart!=null;
+    const failed = FAULTS.find((_,i) => state.faults[i]);
+    const end = test ? state.checkStep : failed ? CONTROL_STAGES.indexOf(failed) : CONTROL_STAGES.length-1;
+    const reached = CONTROL_STAGES.slice(0,end+1);
+    function matching(block) {
+      return !block.mode || block.mode===selected;
+    }
+    for (const node of all('[data-block]')) {
+      const block = BLOCKS[node.dataset.block];
+      const disabled = block.mode==='УВД' && state.type!=='domestic';
+      node.setAttribute('aria-disabled',String(disabled));
+      node.dataset.active = String(operating && matching(block) &&
+        (!block.fault || (reached.includes(block.fault) && block.fault!==failed)));
+    }
+    for (const wire of all('[data-from]')) {
+      const from = BLOCKS[wire.dataset.from], to = BLOCKS[wire.dataset.to];
+      const active = operating && matching(from) && matching(to) &&
+        [from,to].every(block => !block.fault || (reached.includes(block.fault) && block.fault!==failed));
+      wire.dataset.active = String(active);
+    }
+    textAt('diagram-status',operating ? 'Активная ветка · '+selected : !state.power ? 'СРО выключен.' :
+      compatibilityReason(state) || 'Схема показывает ветки УВД и RBS (A/C).');
+    if (state.diagramNode) {
+      const block = BLOCKS[state.diagramNode];
+      textAt('diagram-info',block.mode==='УВД' && state.type!=='domestic' ? UVD_BRANCH_UNAVAILABLE : block.description);
+    }
+  }
+
+  const TABLE = [
+    {key:'frequency',name:'Частоты и поляризация',uvd:'837,5 / 740 МГц · горизонтальная',modern:'1030 / 1090 МГц · запрос вертикальный',rbs:'1030 / 1090 МГц · вертикальная'},
+    {key:'queries',name:'Коды запроса',uvd:'ЗК1 9,4 мкс · ЗК2 14 мкс',rbs:'A 8 мкс · C 21 мкс · D 25 мкс, резерв'},
+    {key:'shared',name:'Принцип запроса',uvd:'Интервал P1–P3, P2 подавляет ответы через боковые лепестки',rbs:'Интервал P1–P3, P2 подавляет ответы через боковые лепестки',same:true},
+    {key:'coding',name:'Кодирование ответа',uvd:'Позиционное с активной паузой · 8 мкс на символ',rbs:'Позиционное с пассивной паузой · 1,45 мкс между позициями'},
+    {key:'fields',name:'Поля ответа',uvd:'Бортовой номер · высота STD/QFE · топливо',rbs:'Squawk · высота STD в футах'},
+    {key:'emergency',name:'Признак бедствия',uvd:'АВАРИЯ: 16-й разряд ЗК2 и РК2 на +6 мкс',rbs:'Squawk 7700 · БД'},
+    {key:'identification',name:'Опознавание',uvd:'ЗНАК · специальный двухимпульсный код · ≈50 с',rbs:'IDENT · SPI · ≈15–30 с'},
+    {key:'duration',name:'Длительность ответа',uvd:'≈363 мкс',rbs:'20,3 мкс · 24,65 мкс с SPI'},
+    {key:'tcas',name:'Совместимость с TCAS II',uvd:'Несовместим',rbs:'В конспекте не уточнена'},
+    {key:'status',name:'Статус',uvd:'Использование в России прекращено с 2003 г.',rbs:'Международный режим по нормам ICAO'}
+  ];
+
+  function selectComparisonRow(entry) {
+    if (state.mode==='S') {
+      textAt('table-info','Эта таблица сравнивает УВД и RBS (A/C). Для просмотра осциллограммы выберите один из этих режимов.');
+      return;
+    }
+    state.highlight = entry.key;
+    state.compare = entry.key==='duration';
+    state.query = entry.key==='emergency' && state.mode==='УВД' ? 'ЗК2' :
+      entry.key==='emergency' ? 'A' : state.query;
+    if (state.mode==='RBS') state.international = state.query;
+    if (['tcas','status'].includes(entry.key)) {
+      textAt('table-info','Эта характеристика в осциллограмме не кодируется.');
+      return;
+    }
+    const descriptions = {
+      frequency:'Выделены импульсы запроса. Их шкала показывает время, частоты указаны над пультом.',
+      queries:'Выделены импульсы, интервал P1–P3 задаёт код запроса.',
+      shared:'Положение P2 одинаково для обоих режимов.',
+      coding:'Выделены позиции информационной посылки.',
+      fields:'Выделены позиции данных в ответе.',
+      emergency:state.mode==='RBS' ? 'Выделена группа позиций squawk. Пресет 7700 показывает БД.' : 'Выбран ЗК2. При АВАРИИ меняется разряд 16 и появляется РК2.',
+      identification:'Выделено место опознавания. Включите IDENT или ЗНАК на пульте.',
+      duration:'Открыта общая шкала времени.'
+    };
+    textAt('table-info',descriptions[entry.key]);
+    render();
+    $('scope-title').tabIndex = -1;
+    $('scope-title').focus({preventScroll:true});
+    $('scope').scrollIntoView({block:'start',behavior:reduceMotion.matches ? 'instant' : 'smooth'});
+  }
+
+  function renderTable() {
+    const pane = $('mode-table');
+    if (pane.dataset.differences===String(state.differences)) return;
+    pane.dataset.differences = String(state.differences);
+    const table = element('table');
+    const head = table.createTHead().insertRow();
+    for (const name of ['Характеристика','УВД','УВД-М','RBS']) {
+      const th = element('th');
+      explainAbbr(th,name);
+      th.scope = 'col';
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const entry of TABLE.filter(row => !state.differences || !row.same)) {
+      const row = body.insertRow();
+      const th = element('th');
+      th.scope = 'row';
+      th.append(button(entry.name,() => selectComparisonRow(entry),{title:entry.key==='tcas' ? ABBR['TCAS II'] : ''}));
+      row.append(th);
+      for (const value of [entry.uvd,entry.modern ?? '—',entry.rbs]) row.insertCell().textContent = value;
+    }
+    pane.replaceChildren(table);
+  }
+
+  const MISSIONS = [
+    {name:'Сообщите диспетчеру о потере связи.',
+      check:s => s.mode==='RBS' && s.history[0]?.mode==='RBS' && s.history[0]?.decoded?.squawk==='7600' && available(s),
+      why:'7600 — потеря радиосвязи. После приёма кода в формуляре мигает БР.',
+      hint:'Выберите RBS, установите 7600 и дождитесь обзора.'},
+    {name:'Диспетчер просит опознаться. Выделите отметку.',
+      check:(s,t) => activeId(s,s.mode,t) && available(s) && s.history[0]?.mode===s.mode &&
+        Boolean(s.mode==='RBS' ? s.history[0]?.decoded?.spi : s.history[0]?.decoded?.sign),
+      why:'IDENT добавляет SPI в RBS. ЗНАК в УВД заменяет координатный код двумя специальными импульсами.',
+      hint:'Нажмите IDENT в RBS или ЗНАК в УВД, затем дождитесь обзора.'},
+    {name:'Установите 35 000 фут, найдите метры и сделайте один шаг высоты в запросе C.',
+      check:s => s.mode==='RBS' && s.lastGillham.length===1 && s.lastGillhamPair &&
+        [s.lastGillhamPair.before,s.lastGillhamPair.after].includes(35000) &&
+        Math.abs(s.lastGillhamPair.before-s.lastGillhamPair.after)===100 &&
+        replyReason(s)==='' && !s.compare && s.query==='C',
+      why:'35 000 × 0,3048 = 10 668 м. Соседние высоты в коде Гиллхэма различаются одним разрядом.',
+      hint:'Откройте C и сдвиньте высоту между 35 000 фут и соседним значением.'},
+    {name:'Попробуйте набрать squawk 1289.',
+      check:s => s.mission4,
+      why:'На цифру отведены три бита. 111 означает 7, поэтому цифры 8 и 9 невозможны.',
+      hint:'Попробуйте ввести 1289 в поле кода пульта.'},
+    {name:'Уберите позывной из формуляра RBS, разорвав привязку плана.',
+      check:s => s.mode==='RBS' && s.milestones.lostPlan && !s.linked && available(s) &&
+        s.history[0]?.mode==='RBS' && s.history[0]?.decoded?.squawk,
+      why:'Позывной приходит из плана полёта. Без привязки формуляр показывает принятый squawk.',
+      hint:'Укажите позывной, включите «Привязать план полёта», затем выключите её.'}
+  ];
+
+  function setupMissions() {
+    for (const [i,mission] of MISSIONS.entries()) {
+      const item = element('li',null,'mission');
+      const output = element('output');
+      output.id = 'mission-'+i;
+      output.setAttribute('role','status');
+      item.append(element('span',mission.name),button('Проверить',() => {
+        const pass = mission.check(state,timeNow());
+        const bit = i===2 && pass ? ' Сменился '+state.lastGillham[0]+'.' : '';
+        output.value = (pass ? 'Выполнено. '+mission.why : mission.hint)+bit;
+      },{label:'Проверить задание '+(i+1)}),output);
+      $('mission-list').append(item);
+    }
+  }
+
+  function syncInputs() {
+    for (const input of all('[data-bind]')) {
+      const key = input.dataset.bind;
+      if (input.type==='checkbox') input.checked = Boolean(state[key]);
+      else if (input=== $('period')) {
+        const [min,max] = RADARS[state.radar].period;
+        input.min = min;
+        input.max = max;
+        input.value = state.period;
+      } else if (key==='mode') input.value = state.mode==='УВД' ? 'УВД' : 'RBS';
+      else if (key==='bearing') input.value = mod(Math.round(state.bearing),360);
+      else if (key==='range') input.value = Math.round(state.range);
+      else if (key==='call' || input.tagName==='INPUT' && input.type==='text') {
+        if (input.value!==String(state[key])) input.value = state[key];
+      } else input.value = state[key];
+    }
+    for (const [i,input] of all('[data-digit]').entries()) input.value = state.squawk[i];
+    for (const [i,input] of all('[data-fault]').entries()) input.checked = state.faults[i];
+    for (const id of ['mode','quick-mode']) $(id).title = ABBR[state.mode==='УВД' ? 'УВД' : 'RBS'];
+    const family = state.mode==='УВД' ? 'УВД' : 'RBS';
+    const query = state.query==='auto' ? currentQuery().id : state.query;
+    for (const group of all('[data-mode-queries]')) {
+      group.setAttribute('aria-label','Подрежим '+(family==='RBS' ? 'RBS' : 'УВД'));
+      for (const item of group.children) {
+        item.hidden = item.dataset.family!==family;
+        item.setAttribute('aria-pressed',String(item.dataset.query===query));
+      }
+    }
+  }
+
+  function renderPanel(now) {
+    const addressed = state.mode==='S';
+    const formatTime = until => Math.max(0,Math.ceil((until-now)/1000));
+    const ident = state.mode==='RBS' && formatTime(state.until.RBS);
+    const sign = state.mode==='УВД' && formatTime(state.until.УВД);
+    $('legacy-pilot-fields').hidden = addressed;
+    textAt('ident',ident ? 'IDENT · '+ident+' с' : 'IDENT');
+    textAt('sign',sign ? 'ЗНАК · '+sign+' с' : 'ЗНАК');
+    $('ident').disabled = state.mode!=='RBS' || !available(state);
+    $('sign').disabled = state.mode!=='УВД' || !available(state);
+    $('emergency').disabled = $('sign').disabled;
+    $('check').disabled = addressed || !available(state);
+    $('ident').setAttribute('aria-pressed',String(Boolean(ident)));
+    $('sign').setAttribute('aria-pressed',String(Boolean(sign)));
+    $('ident').title = addressed ? S_IDENT_UNKNOWN : 'IDENT · индивидуальное опознавание. Тренажёр показывает 20 с из интервала ≈15–30 с.';
+    $('sign').title = 'ЗНАК · индивидуальное опознавание ≈50 с';
+    textAt('mode-hint',addressed ? S_IDENT_UNKNOWN : !state.power ? 'Включите ответчик для опознавания и проверки.' :
+      compatibilityReason(state) || (state.mode==='RBS'
+        ? 'ЗНАК и АВАРИЯ доступны в УВД. Упрощение: IDENT действует 20 с.' : 'IDENT доступен в RBS.'));
+    textAt('frequency',MODE[state.mode].freq);
+    if (state.checkStart==null) {
+      textAt('check-status','Проверка не запущена');
+      $('check-status').removeAttribute('data-ok');
+      textAt('control-path','');
+    } else {
+      const steps = CONTROL_STAGES.slice(0,state.checkStep+1);
+      const failed = steps.find(step => state.faults[FAULTS.indexOf(step)]);
+      status('check-status',failed ? 'Сбой · '+failed : state.checkDone ? 'Исправен' : 'Проверка идёт',state.checkDone && !failed);
+      textAt('control-path',steps.join(' → '));
+    }
+  }
+
+  function showDetailed(show) {
+    state.detailed = show;
+    host.toggleAttribute('data-detailed',show);
+    $(show ? 'detail-radar' : 'quick-radar').append($('radar-display'));
+    $(show ? 'scope-common' : 'quick-common').append($('shared-comparison'));
+    $(show ? 'detail-range' : 'quick-range').append($('time-range'));
+    $(show ? 'detail-uvd-edit' : 'quick-uvd-edit').append($('uvd-edit'));
+    $(show ? 'detail-s-lab' : 'quick-s-lab').append($('mode-s-lab'));
+    delete $('quick-coding').dataset.signature;
+    delete $('scope').dataset.signature;
+    $('quick-view').hidden = show;
+    $('quick-coding').hidden = show;
+    $('detail-view').hidden = !show;
+    $('detail-tools').hidden = !show;
+    $('target').setAttribute('tabindex',show ? '0' : '-1');
+    $('target').setAttribute('aria-hidden',String(!show));
+    $('radar').setAttribute('role',show ? 'group' : 'img');
+    $('radar').setAttribute('aria-label',show
+      ? 'Круговой индикатор. Перетащите отметку или используйте стрелки на отметке.'
+      : 'Радар с отметкой самолёта');
+    render();
+  }
+
+  function renderQuick(now) {
+    const isRbs = state.mode==='RBS';
+    const addressed = state.mode==='S';
+    const offset = angleFromAxis(state.bearing,state.scanOrigin);
+    $('quick-beam-mode').value = !state.paused ? 'auto' :
+      state.scanProgress>0 ? 'paused' : Math.abs(offset)<.01 ? 'main' :
+        Math.abs(offset-SIDE_LOBES[0].center)<.01 ? 'side' : 'paused';
+    const command = $('quick-alert');
+    const emergency = isRbs ? state.squawk==='7600' : state.emergency;
+    const reason = replyReason(state);
+    $('quick-rbs').hidden = !isRbs;
+    $('quick-uvd').hidden = state.mode!=='УВД';
+    $('quick-beam-control').hidden = addressed;
+    textAt('quick-alert',isRbs ? (emergency ? 'Вернуть код' : 'Потеря связи') : (emergency ? 'Снять бедствие' : 'Бедствие'));
+    command.setAttribute('aria-pressed',String(emergency));
+    command.hidden = addressed;
+    command.disabled = addressed || !available(state);
+    const identify = $('quick-identify');
+    identify.hidden = addressed;
+    identify.disabled = addressed || Boolean(reason);
+    identify.setAttribute('aria-pressed',String(activeId(state,state.mode,now)));
+    textAt('quick-alt-out',state.mode==='УВД' ? format(encodeUvdProfile(state).fields.heightDm*10)+' м' : format(state.alt)+' фут');
+    $('quick-alt').setAttribute('aria-valuetext',$('quick-alt-out').textContent);
+    const [measurement] = state.history;
+    const data = !reason && measurement?.mode===state.mode ? measurement.decoded : null;
+    $('quick-readout-label').hidden = !data;
+    $('quick-readout').hidden = !data;
+    const hasHeight = data?.altFt!=null || data?.heightDm!=null || data?.reply?.altFt!=null;
+    $('quick-height-row').hidden = !hasHeight;
+    const hasFuel = !isRbs && Number.isFinite(data?.fuel);
+    $('quick-fuel-row').hidden = !hasFuel;
+    textAt('quick-fuel',hasFuel ? data.fuel+' %' : '');
+    $('quick-answer').hidden = Boolean(data);
+    textAt('quick-answer',reason ? 'Нет ответа · '+reason : 'Ожидание ответа');
+    let note = '';
+    let tone = '';
+    if (addressed && data) {
+      const flight = data.reply?.flight;
+      textAt('quick-readout-label',data.reply ? 'Ответ на запрос S' : 'Сквиттер · без запроса');
+      textAt('quick-id-label',flight ? 'Номер рейса' : 'Адрес ВС');
+      textAt('quick-id',flight || data.address);
+      textAt('quick-height',hasHeight ? sAltitudeText(data.reply.altFt,state.altUnit) : '');
+    } else if (data) {
+      textAt('quick-readout-label','Последний ответ');
+      const hasPlan = state.linked && state.call.trim();
+      textAt('quick-id-label',hasPlan ? 'Позывной' : isRbs ? 'Код' : 'Бортовой номер');
+      textAt('quick-id',hasPlan || (isRbs ? data.squawk : data.board));
+      if (hasHeight) {
+        const relative = isRbs && data.altFt < state.transition;
+        const feet = data.altFt - (relative ? state.qfeOffset : 0);
+        const height = isRbs
+          ? (state.altUnit==='ft' ? format(feet)+' фут' : format(meters(feet))+' м')
+          : format(data.heightDm * 10)+' м';
+        textAt('quick-height',height+(relative || (!isRbs && !data.std) ? ' · QFE' : ''));
+      } else textAt('quick-height','');
+      const alert = SPECIAL[data.squawk] ?? (data.emergency ? 'БД' : '');
+      const identified = (data.spi || data.sign) && activeId(state,state.mode,now);
+      if (alert) {
+        note = alert+' · '+ABBR[alert];
+        tone = 'signal';
+      }
+      if (identified) {
+        note += (note ? '. ' : '') + 'Отметка выделена';
+        if (!tone) tone = 'identified';
+      }
+    }
+    textAt('quick-note',note);
+    $('quick-note').dataset.tone = tone;
+    $('quick-note').hidden = !note;
+  }
+
+  function codingTile(label,bits) {
+    const tile = element('div',null,'coding-token');
+    tile.append(element('span',label),element('span',bits,'mono coding-value-bits'));
+    return tile;
+  }
+
+  function renderQuickUvd(query,data) {
+    const values = $('coding-values');
+    const fields = uvdFields(query);
+    values.style.setProperty('--columns',query==='ЗК1' ? '5' : '4');
+    let index = 0;
+    values.replaceChildren(...fields.map((field,i) => {
+      const bits = data.bits.slice(index,index+field.length).join('');
+      index += field.length;
+      let label = field.short;
+      if (query==='ЗК1') label = 'Цифра '+(i+1)+' · '+data.decoded.board[i];
+      else if (field.name==='Топливо') label = 'Топливо · '+data.decoded.fuel+' %';
+      const tile = codingTile(label,bits);
+      tile.style.borderColor = field.color;
+      return tile;
+    }));
+    renderUvd(query,data,true);
+  }
+
+  function renderQuickCoding(now) {
+    const mode = state.mode;
+    const addressed = mode==='S';
+    $('coding-controls').hidden = addressed;
+    textAt('coding-title',addressed ? 'Режим S' : 'Как кодируется сигнал');
+    $('quick-common').hidden = addressed || !state.compare;
+    $('coding-grid').hidden = addressed || state.compare;
+    if (addressed) {
+      delete $('quick-coding').dataset.signature;
+      return;
+    }
+    const isRbs = mode==='RBS';
+    const query = currentQuery();
+    const isAltitude = query.id==='C';
+    const reason = replyReason(state,mode,query.id);
+    const section = $('quick-coding');
+    const changed = query.id==='C' ? state.lastGillham : [];
+    const key = JSON.stringify([mode,query.id,reason,state.suppressionOff,state.squawk,state.board,state.alt,
+      state.pressure,state.emergency,state.fuel,state.uvdHeightDm,state.uvdError,activeId(state,'RBS',now),
+      activeId(state,'УВД',now),changed,state.compare,state.zoom,state.type]);
+    if (section.dataset.signature===key) return;
+    section.dataset.signature = key;
+    const focused = root.activeElement;
+    const pulseKey = focused?.getAttribute('data-pulse');
+    $('quick-compare').setAttribute('aria-pressed',String(state.compare));
+
+    if (state.compare) {
+      $('uvd-edit').hidden = true;
+      renderComparison(now,query);
+      if (pulseKey) section.querySelector('[data-pulse="'+pulseKey+'"]')?.focus({preventScroll:true});
+      return;
+    }
+    textAt('coding-query-title','Запрос '+query.id);
+    textAt('coding-reply-title','Ответ '+mode+' · '+query.id);
+    textAt('coding-query-explain','P1–P3: '+format(query.gap,1)+' мкс · P2–P3: '+format(query.gap-2,1)+' мкс. Высота столбцов показывает уровень у самолёта.');
+    textAt('coding-answer-pulse-info','');
+    renderQuery(query,true);
+    const values = $('coding-values');
+    const reply = $('coding-answer-wave');
+    reply.hidden = Boolean(reason);
+    if (reason) {
+      $('uvd-edit').hidden = true;
+      values.replaceChildren();
+      reply.replaceChildren();
+      textAt('coding-reply-explain','Нет ответа. '+reason);
+      return;
+    }
+
+    const data = packet(state,mode,query.id,now);
+    if (!isRbs) renderQuickUvd(query.id,data);
+    else {
+      $('uvd-edit').hidden = true;
+      renderRbs(query.id,data,true);
+      if (isAltitude) {
+        values.replaceChildren();
+        textAt('coding-reply-explain',format(data.decoded.altFt)+' фут · код Гиллхэма. Шаг 100 фут меняет один бит.');
+      } else {
+        values.style.setProperty('--columns','4');
+        values.replaceChildren(...GROUPS.map((letter,i) =>
+          codingTile(letter+' · '+data.decoded.squawk[i],WEIGHTS.map(weight => Number(data.bits[letter+weight])).join(''))));
+        textAt('coding-reply-explain','Импульс означает 1, а веса 4, 2 и 1 дают цифру. Нажмите на позицию, чтобы изменить код.');
+      }
+    }
+    if (pulseKey) section.querySelector('[data-pulse="'+pulseKey+'"]')?.focus({preventScroll:true});
+  }
+
+  function sWaveText(node,x,y,label,className) {
+    node.append(svg('text',{x,y,class:className},label));
+  }
+
+  function drawSAddress(node,bits,y) {
+    const word = svg('g',{'data-s-address-bits':bits});
+    const x = 288;
+    const step = 17;
+    for (const [index,bit] of [...bits].entries()) {
+      const left = x+index*step;
+      if (index>0 && index%4===0) {
+        word.append(svg('line',{x1:left,x2:left,y1:y-25,y2:y+16,class:'s-grid'}));
+      }
+      if (bit==='1') {
+        const pulse = svg('rect',{x:left+5,y:y-19,width:7,height:19,class:'pulse'});
+        pulse.append(svg('title',{},'Разряд '+(index+1)+' · 1'));
+        word.append(pulse);
+      }
+      sWaveText(word,left+8,y+13,bit,'s-bit');
+    }
+    node.append(word);
+  }
+
+  function renderSExchangeWave(scene) {
+    const area = $('s-exchange-wave');
+    const key = JSON.stringify([scene.detected,scene.request]);
+    if (area.dataset.signature===key) return;
+    area.dataset.signature = key;
+
+    const active = Boolean(scene.request);
+    const discovery = scene.detected ? 'Принят сквиттер с 24-битным адресом.' : 'ВРЛ ожидает сквиттер.';
+    const examples = S_NEIGHBORS.map(aircraft => aircraft.mode+' — '+sNeighborCode(aircraft)).join(', ');
+    const description = active
+      ? 'Сначала сквиттер, затем P2, P1, P3 и тот же адрес. Самолёты A и C молчат в окне 35 микросекунд.'
+      : discovery+' Примеры ответов '+examples+'.';
+    const node = svg('svg',{viewBox:'0 0 760 322',role:'img','aria-label':description});
+    const rows = [
+      ['Сквиттер S → ВРЛ',52],['Запрос ВРЛ → S',125],
+      ...S_NEIGHBORS.map((aircraft,index) => ['ВС '+aircraft.mode+(active ? '' : ' · '+sNeighborCode(aircraft)),191+index*33]),
+      ['Ответ S → ВРЛ',282]
+    ];
+    if (active) {
+      sWaveText(node,428,159,'Подавление A и C · '+scene.request.suppression+' мкс','s-window-caption');
+    }
+    for (const [label,y] of rows) {
+      sWaveText(node,14,y-10,label,'s-row-name');
+      node.append(svg('line',{x1:14,x2:737,y1:y,y2:y,class:'s-axis'}));
+    }
+    if (scene.detected) drawSAddress(node,sAddressBits(scene.detected),52);
+    else sWaveText(node,289,40,'Ожидание сквиттера','s-row-note');
+
+    if (active) {
+      for (const [index,id] of scene.request.pulses.entries()) {
+        const x = 156+index*39;
+        const suppression = id==='P2';
+        const height = suppression ? 15 : 26;
+        const pulse = svg('rect',{x,y:125-height,width:9,height,class:suppression ? 'pulse-p2' : 'pulse','data-s-request-pulse':id});
+        pulse.append(svg('title',{},id==='P2' ? 'P2 · импульс подавления (условно)' : id));
+        node.append(pulse);
+        sWaveText(node,x+4.5,94,id,'s-bit');
+      }
+      drawSAddress(node,scene.request.bits,125);
+    } else {
+      sWaveText(node,289,113,scene.detected ? 'Можно отправить адресный запрос' : 'Запрос после обнаружения самолёта','s-row-note');
+    }
+
+    for (const [index,aircraft] of S_NEIGHBORS.entries()) {
+      const y = 191+index*33;
+      if (active) sWaveText(node,289,y-10,'МОЛЧИТ · ответ заблокирован','s-row-note');
+      else {
+        const bits = aircraft.mode==='A' ? encodeSquawk(aircraft.squawk) : encodeGillham(aircraft.altFt);
+        const track = svg('g',{'data-s-neighbor-reply':aircraft.mode});
+        const toX = time => 288+time*19;
+        sWaveText(track,156,y-10,'Пример ответа','s-row-note');
+        for (const pulse of rbsPulses(bits,false)) {
+          if (pulse.present) pulseRect(track,pulse,toX,y,'pulse',16);
+        }
+        node.append(track);
+      }
+    }
+
+    if (active) {
+      sWaveText(node,288,254,'Условный ответ с адресом','s-row-note');
+      drawSAddress(node,sAddressBits(scene.reply.address),282);
+    } else sWaveText(node,289,270,'Ожидание адресного запроса','s-row-note');
+    sWaveText(node,647,308,'Ход сигнала →','s-row-note');
+    area.replaceChildren(node);
+  }
+
+  function renderModeS() {
+    const scene = state.s;
+    const field = $('s-address');
+    if (root.activeElement!==field) field.value = scene.address;
+    const valid = validSAddress(field.value);
+    const unavailable = receptionProblem(state,'S');
+    field.setAttribute('aria-invalid',String(!valid));
+    textAt('s-address-error',valid ? '' : 'Введите 6 знаков от 0 до 9 или от A до F.');
+    textAt('s-address-bits',valid ? sAddressBits(field.value).match(/.{4}/g).join(' ')+' · 24 бита' : '');
+    $('s-beacon').disabled = !valid || Boolean(unavailable);
+    $('s-beacon').classList.toggle('primary',!scene.detected);
+    $('s-poll').disabled = !valid || Boolean(unavailable) || scene.detected!==scene.address;
+    $('s-poll').classList.toggle('primary',Boolean(scene.detected && !scene.request));
+    $('s-reset').disabled = !scene.detected;
+    const statusText = unavailable || (scene.request ? 'Ответил самолёт S · A и C молчат в окне подавления' :
+      scene.detected ? 'ВРЛ обнаружил самолёт '+scene.detected : 'Передайте сквиттер, чтобы ВРЛ увидел самолёт');
+    status('s-exchange-status',statusText,!unavailable && Boolean(scene.detected));
+    if (!unavailable && !scene.detected) $('s-exchange-status').removeAttribute('data-ok');
+    renderSExchangeWave(scene);
+  }
+
+  function setupModeS() {
+    const field = $('s-address');
+    function update(scene) {
+      state.s = scene;
+      refreshObservation();
+      render();
+    }
+
+    field.addEventListener('input',() => {
+      field.value = field.value.toUpperCase();
+      if (field.value!==state.s.address) update(createModeSState(validSAddress(field.value) ? field.value : state.s.address));
+      else renderModeS();
+    });
+    field.addEventListener('blur',renderModeS);
+    $('s-beacon').addEventListener('click',() => update(receiveSquitter(state.s)));
+    $('s-poll').addEventListener('click',() => update(addressModeS(state.s,state.s.detected,state.alt)));
+    $('s-reset').addEventListener('click',() => update(createModeSState(state.s.address)));
+  }
+
+  function renderRangeGuide() {
+    textAt('timeline-range-out',format(state.range,1)+' км');
+    textAt('timeline-delay','Дальность определяют по задержке t = 2R/c. Для этой дальности t ≈ '+format(radarDelay(state.range),1)+' мкс, около 6,67 мкс на километр.');
+    textAt('timeline-lengths','Длина на шкале дальности L = c·T/2. УВД ≈ '+format(Math.round(replyLength(UVD_LENGTH)))+
+      ' км · RBS ≈ '+replyLength(F2).toFixed(1).replace('.',',')+' км · RBS с SPI ≈ '+format(replyLength(F2+SPI_OFFSET),1)+' км.');
+  }
+
+  function render() {
+    const now = timeNow();
+    const addressed = state.mode==='S';
+    host.toggleAttribute('data-mode-s',addressed);
+    $('detail-pilot').hidden = addressed;
+    $('mode-s-lab').hidden = !addressed;
+    if (addressed) renderModeS();
+    $('pause').setAttribute('aria-pressed',String(state.paused));
+    $('pause').textContent = state.paused ? 'Продолжить' : 'Пауза';
+    syncInputs();
+    $('radar-beam-info').hidden = addressed;
+    $('beam').hidden = addressed;
+    $('time-range').hidden = addressed;
+    renderRadar();
+    renderRangeGuide();
+    if (!state.detailed) {
+      renderQuick(now);
+      renderQuickCoding(now);
+      rotate(now);
+      return;
+    }
+    renderPanel(now);
+    renderForm();
+    renderReceived();
+    renderScope();
+    rotate(now);
+    renderBeam();
+    renderDiagram();
+    renderTable();
+    const coded = state.mode==='УВД' && state.uvdHeightDm!==null ? ' · ЗК2 '+format(state.uvdHeightDm*10)+' м' : '';
+    textAt('alt-out',format(state.alt)+' фут · '+format(meters(state.alt),2)+' м'+coded);
+    textAt('fuel-out',state.fuel+' % · '+(state.mode==='УВД' ? 'ближайшая из 15 градаций' : 'поле только УВД'));
+    textAt('bearing-out',pad(mod(Math.round(state.bearing),360),3)+'°');
+    textAt('range-out',format(state.range,1)+' км');
+    textAt('speed-out',format(state.speed)+' км/ч');
+    textAt('heading-out',pad(state.heading,3)+'°');
+    textAt('transition-out','F'+pad(state.transition/100,3));
+    textAt('qfe-out',format(state.qfeOffset)+' фут');
+  }
+
+  function refreshObservation() {
+    const now = timeNow();
+    const latest = state.history[0];
+    const sample = latest ? {...state,bearing:latest.bearing,range:latest.range} : state;
+    state.history[0] = observe(sample,latest?.time ?? now,now);
+  }
+
+  function selectRadarMode(mode,query) {
+    const previous = state.mode;
+    if (previous==='УВД') state.domesticQuery = state.query;
+    state.query = mode==='УВД' ? (query ?? state.domesticQuery) : mode==='S' ? 'S' : (query ?? state.international);
+    if (mode!=='УВД') state.international = state.query;
+    if (previous!==mode) {
+      state.mode = mode;
+      state.phase = 0;
+      state.type = mode==='S' ? 's' : 'domestic';
+      state.source = null;
+      state.checkStart = null;
+      state.checkStep = -1;
+      state.checkDone = false;
+      refreshObservation();
+    }
+    state.highlight = '';
+    state.uvdError = null;
+    state.compare = false;
+    render();
+  }
+
+  function setBinding(input) {
+    const key = input.dataset.bind;
+    const isNumber = typeof state[key]==='number';
+    const value = input.type==='checkbox' ? input.checked : isNumber ? Number(input.value) : input.value;
+    if (key==='alt') {
+      state.uvdError = null;
+      applyAltitude(value);
+      render();
+      return;
+    }
+    if (key==='mode') {
+      selectRadarMode(value==='УВД' ? 'УВД' : state.international==='S' ? 'S' : 'RBS');
+      return;
+    }
+    const before = state[key];
+    state[key] = value;
+    if (key==='radar') state.period = clamp(state.period,...RADARS[value].period);
+    if (key==='bearing' || key==='range') state.positionEdited = true;
+    if (key==='power') {
+      state.checkStart = null;
+      state.checkStep = -1;
+      state.checkDone = false;
+      if (!state.power && state.mode==='S') state.s = createModeSState(state.s.address);
+      refreshObservation();
+    }
+    if (key==='linked' && before && !value && state.call.trim() && state.mode==='RBS' &&
+        state.history[0]?.mode==='RBS' && state.history[0]?.decoded) state.milestones.lostPlan = true;
+    render();
+  }
+
+  function changeTimelineZoom(direction,clientX) {
+    const position = TIMELINE_ZOOMS.indexOf(state.zoom);
+    const zoom = TIMELINE_ZOOMS[clamp(position+direction,0,TIMELINE_ZOOMS.length-1)];
+    if (zoom===state.zoom) return false;
+    const scroller = $('comparison-wave');
+    const previousWidth = scroller.scrollWidth;
+    const anchor = clientX==null ? scroller.clientWidth/2 : clientX-scroller.getBoundingClientRect().left;
+    const point = scroller.scrollLeft+anchor;
+    state.zoom = zoom;
+    render();
+    scroller.scrollLeft = point*(scroller.scrollWidth/previousWidth)-anchor;
+    return true;
+  }
+
+  function setupControls() {
+    for (const abbr of all('abbr')) abbr.tabIndex = 0;
+    for (const select of all('select[data-bind="mode"]')) {
+      select.add(new Option('УВД','УВД'));
+      select.add(new Option('RBS','RBS'));
+    }
+    for (const group of all('[data-mode-queries]')) {
+      for (const [family,queries] of Object.entries(MODE_QUERIES)) {
+        for (const [query,label] of queries) {
+          const node = button(query+' · '+label,() => selectRadarMode(query==='S' ? 'S' : family,query),
+            {title:ABBR[query] ?? label});
+          node.dataset.family = family;
+          node.dataset.query = query;
+          group.append(node);
+        }
+      }
+    }
+    for (const [i,letter] of GROUPS.entries()) {
+      const label = element('label');
+      const name = element('span',letter,'eyelabel');
+      const select = element('select');
+      select.dataset.digit = i;
+      select.setAttribute('aria-label','Регистр '+letter+', цифра от 0 до 7');
+      select.setAttribute('aria-describedby','code-error');
+      select.title = 'Регистр '+letter+' · 3 бита → максимум 7';
+      for (let digit=0;digit<8;digit++) select.append(element('option',digit));
+      select.addEventListener('change',() => {
+        const code = [...state.squawk];
+        code[i] = select.value;
+        enterCode(code.join(''));
+      });
+      select.addEventListener('keydown',ev => {
+        if (!['8','9'].includes(ev.key)) return;
+        ev.preventDefault();
+        textAt('code-error','3 бита → максимум 7');
+      });
+      label.append(name,select);
+      $('registers').append(label);
+    }
+    for (const [i,name] of FAULTS.entries()) {
+      const label = element('label',null,'check');
+      const input = element('input');
+      input.type = 'checkbox';
+      input.dataset.fault = i;
+      input.setAttribute('aria-label','Неисправен '+ABBR[name]+' ('+name+')');
+      const term = element('span');
+      explainAbbr(term,name);
+      label.append(input,term);
+      $('faults').append(label);
+      input.addEventListener('change',() => {
+        state.faults[i] = input.checked;
+        state.checkStart = null;
+        state.checkStep = -1;
+        state.checkDone = false;
+        render();
+      });
+    }
+    for (const input of all('[data-bind]')) {
+      const event = input.tagName==='SELECT' || input.type==='checkbox' ? 'change' : 'input';
+      input.addEventListener(event,() => setBinding(input));
+    }
+    for (const item of all('[data-code]')) item.addEventListener('click',() => enterCode(item.dataset.code));
+    for (const id of ['squawk','quick-squawk']) {
+      const invalidDigit = id==='squawk' ? '3 бита → максимум 7' : 'Допустимы только цифры от 0 до 7.';
+      const message = value => /[89]/.test(value) ? invalidDigit : 'Введите четыре цифры от 0 до 7.';
+      watchInput(id,'squawk',validSquawk,message,code => { state.rejectedEight = false; enterCode(code,id); },value => {
+          if (value==='1289' || (value==='129' && state.rejectedEight)) state.mission4 = true;
+          state.rejectedEight = value==='128';
+        });
+    }
+    for (const id of ['board','quick-board']) {
+      watchInput(id,'board',validBoard,() => 'Введите пять цифр.',value => {
+        state.board = value;
+        replaceCodeInput('board',value,id);
+        if (state.detailed) render();
+        else nextScan(timeNow());
+      });
+    }
+    $('alternate-uvd').addEventListener('click',() => {
+      selectRadarMode('УВД',state.query==='auto' ? currentQuery().id : 'auto');
+    });
+    $('quick-alt').addEventListener('change',() => nextScan(timeNow()));
+    $('quick-beam-mode').addEventListener('change',event => {
+      const selected = event.target.value;
+      state.offset = selected==='side' ? SIDE_LOBES[0].center : 0;
+      state.paused = selected!=='auto';
+      nextScan(timeNow());
+    });
+    $('quick-identify').addEventListener('click',() => {
+      const now = timeNow();
+      state.until[state.mode] = now+ACTION_TIME[state.mode];
+      nextScan(now);
+    });
+    $('quick-alert').addEventListener('click',() => {
+      if (state.mode==='RBS') enterCode(state.squawk==='7600' ? state.previousSquawk : '7600');
+      else {
+        state.emergency = !state.emergency;
+        nextScan(timeNow());
+      }
+    });
+    $('reset-code').addEventListener('click',() => enterCode(DEFAULT_CODE));
+    $('example1').addEventListener('click',() => loadExample(1));
+    $('example2').addEventListener('click',() => loadExample(2));
+    $('scan').addEventListener('click',() => nextScan(timeNow()));
+    $('pause').addEventListener('click',() => {
+      const now = timeNow();
+      if (state.paused) state.scanStart = now-state.scanProgress*state.period*1000;
+      else state.scanProgress = clamp((now-state.scanStart)/(state.period*1000),0,1);
+      state.paused = !state.paused;
+      render();
+    });
+    for (const id of ['compare','quick-compare']) {
+      $(id).addEventListener('click',() => {
+        state.compare = !state.compare;
+        state.highlight = '';
+        render();
+      });
+    }
+    $('timeline-zoom-in').addEventListener('click',() => changeTimelineZoom(1));
+    $('timeline-zoom-out').addEventListener('click',() => changeTimelineZoom(-1));
+    $('comparison-wave').addEventListener('wheel',event => {
+      if (!event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+      if (changeTimelineZoom(event.deltaY<0 ? 1 : -1,event.clientX)) event.preventDefault();
+    },{passive:false});
+    $('ident').addEventListener('click',() => {
+      state.until.RBS = timeNow()+ACTION_TIME.RBS;
+      render();
+    });
+    $('sign').addEventListener('click',() => {
+      state.until.УВД = timeNow()+ACTION_TIME.УВД;
+      render();
+    });
+    $('check').addEventListener('click',() => {
+      state.checkStart = timeNow();
+      state.checkStep = 0;
+      state.checkDone = false;
+      if (reduceMotion.matches) advanceCheck(state.checkStart+2000);
+      else render();
+    });
+    enableDrag('radar','target',positionFromRadar);
+    enableDrag('beam-svg','beam-target',beamFromPointer);
+    $('target').addEventListener('keydown',ev => {
+      const moves = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+      if (!moves[ev.key]) return;
+      ev.preventDefault();
+      const [azimuth,distance] = moves[ev.key];
+      state.bearing = mod(Math.round(state.bearing)+azimuth,360);
+      state.range = clamp(Math.round(state.range)+distance,0,RADARS[state.radar].max);
+      state.positionEdited = true;
+      render();
+    });
+    $('beam-target').addEventListener('keydown',ev => {
+      if (ev.key!=='ArrowLeft' && ev.key!=='ArrowRight') return;
+      ev.preventDefault();
+      state.offset = clamp(state.offset+(ev.key==='ArrowLeft' ? -1 : 1),-180,180);
+      render();
+    });
+    if (host.parentElement===document.body && document.body.hasAttribute('data-sro-standalone') &&
+        ['http:','https:'].includes(location.protocol)) {
+      $('download').href = location.href.split('#')[0];
+      $('download').hidden = false;
+    }
+  }
+
+  function enableDrag(svgId,targetId,move) {
+    const surface = $(svgId);
+    $(targetId).addEventListener('pointerdown',ev => {
+      if (ev.button!==0 || !state.detailed) return;
+      state.drag = {svgId,id:ev.pointerId};
+      surface.setPointerCapture(ev.pointerId);
+      move(ev);
+    });
+    surface.addEventListener('pointermove',ev => {
+      if (state.drag?.svgId===svgId && state.drag.id===ev.pointerId) move(ev);
+    });
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) {
+      surface.addEventListener(event,ev => {
+        if (state.drag?.svgId===svgId && state.drag.id===ev.pointerId) state.drag = null;
+      });
+    }
+  }
+
+  function advanceCheck(now) {
+    if (state.checkStart==null || state.checkDone) return;
+    const failAt = CONTROL_STAGES.findIndex(stage => state.faults[FAULTS.indexOf(stage)]);
+    const last = failAt<0 ? CONTROL_STAGES.length-1 : failAt;
+    const step = Math.min(last,Math.floor((now-state.checkStart)/280));
+    if (step!==state.checkStep || step===last) {
+      state.checkStep = step;
+      state.checkDone = step===last;
+      render();
+    }
+  }
+
+  function frame(now) {
+    if (!host.isConnected) return;
+    if (!state.paused && now-state.scanStart>=state.period*1000) nextScan(now);
+    if (!reduceMotion.matches) rotate(now);
+    advanceCheck(now);
+    requestAnimationFrame(frame);
+  }
+
+  function clock() {
+    if (!host.isConnected) return;
+    const now = timeNow();
+    let expired = false;
+    for (const mode of Object.keys(state.until)) {
+      if (state.until[mode] && !activeId(state,mode,now)) {
+        state.until[mode] = 0;
+        expired = true;
+      }
+    }
+    if (expired) render();
+    else if (state.until.RBS || state.until.УВД) renderPanel(now);
+    setTimeout(clock,200);
+  }
+
+  function runSelfTests() {
+    const check = (name,fn) => {
+      try {
+        if (!fn()) throw new Error('Проверка вернула false');
+        console.info('[СРО] PASS · '+name);
+      } catch (error) {
+        console.error('[СРО] FAIL · '+name,error);
+      }
+    };
+    check('Squawk 7700, порядок групп и обратное декодирование',() => {
+      const bits = encodeSquawk('7700');
+      return decodeSquawk(bits)==='7700' && GROUPS.every((group,i) => WEIGHTS.every(weight => bits[group+weight]===(i<2)));
+    });
+    check('Цифры 8 и 9 отклоняются',() => ['1289','9999','0080','0009'].every(code => {
+      try { encodeSquawk(code); return false; } catch (err) { return err instanceof RangeError; }
+    }));
+    check('Все 4096 кодов squawk уникальны и декодируются',() => {
+      const seen = new Set();
+      for (let i=0;i<4096;i++) {
+        const expected = pad(i.toString(8),4);
+        const bits = encodeSquawk(expected);
+        if (decodeSquawk(bits)!==expected) return false;
+        seen.add(DATA_POSITIONS.map(id => Number(bits[id])).join(''));
+      }
+      return seen.size===4096;
+    });
+    check('RBS: 15 позиций, 1,45 мкс, F2 = 20,3 мкс, SPI = F2 + 4,35 мкс',() => {
+      const frames = rbsPulses(encodeSquawk('7700'),true);
+      return frames.slice(0,-1).map(item=>item.id).join()===POSITIONS.join() &&
+        frames.every(item => item.width===.45) && frames.slice(0,15).every((item,i) => Math.abs(item.time-i*1.45)<1e-10) &&
+        frames[14].time===20.3 && Math.abs(frames[15].time-frames[14].time-4.35)<1e-10;
+    });
+    check('Гиллхэм: вся 100-футовая сетка, уникальность, соседство, обратный ход',() => {
+      const seen = new Set();
+      let previous = null;
+      for (let feet=-1000;feet<=126700;feet+=100) {
+        const bits = encodeGillham(feet);
+        const word = DATA_POSITIONS.map(id => Number(bits[id])).join('');
+        if (seen.has(word) || decodeGillham(bits)!==feet || (previous && changedBits(previous,bits).length!==1)) return false;
+        seen.add(word);
+        previous = bits;
+      }
+      return seen.size===1278;
+    });
+    check('100 фут = 30,48 м и 35 000 фут = 10 668 м',() => Math.abs(meters(100)-30.48)<1e-10 && meters(35000)===10668);
+    const matchesTimes = (actual,wanted) => actual.length===wanted.length &&
+      actual.every((value,i) => Math.abs(value-wanted[i])<=.01);
+    const fronts = bits => bits.map((bit,i) => activePulse(bit,i).time);
+    check('Шкала: 363 − 2×160 = 43, 20,3 / 363 ≈ 0,056, 14×1,45 = 20,3, SPI = 24,65',() =>
+      UVD_T0===43 && UVD_KEY_START===19 && UVD_WORD_TIME===160 &&
+      Math.abs(F2/UVD_LENGTH-.056)<.0001 && matchesTimes([14*RBS_STEP,F2+SPI_OFFSET],[20.3,24.65]));
+    check('Вектор ЗК1: 64016, передние фронты от T₀',() => {
+      const bits = encodeBoard('64016');
+      return bits.join('')==='01100100000000010110' && decodeBoard(bits)==='64016' &&
+        matchesTimes(fronts(bits),[4,8,16,28,36,40,52,60,68,76,84,92,100,108,116,120,132,136,144,156]);
+    });
+    check('Вектор ЗК2: 10 360 м, STD, 50 %, передние фронты от T₀',() => {
+      const profile = encodeUvdProfile({...state,uvdHeightDm:1036,pressure:'STD',emergency:false,fuel:50});
+      const decoded = decodeUvdProfile(profile.bits);
+      return profile.bits.join('')==='01000000110110101010' && decoded.heightDm===1036 && decoded.std &&
+        !decoded.emergency && decoded.fuel===50 && decoded.fuelGrade===10 &&
+        matchesTimes(fronts(profile.bits),[4,8,20,28,36,44,52,60,64,72,84,88,96,108,112,124,128,140,144,156]);
+    });
+    check('Вектор RBS 7700: восемь передних фронтов, X пустая',() => {
+      const pulses = rbsPulses(encodeSquawk('7700'),false);
+      return matchesTimes(pulses.filter(p => p.present).map(p => p.time),[0,2.9,5.8,8.7,11.6,14.5,17.4,20.3]) &&
+        pulses.filter(p => !p.present).map(p => p.id).join(',')==='C1,C2,C4,X,D1,D2,D4';
+    });
+    check('УВД: поля 2+4+4+4+1+1+4, допустимые декады и интервалы 4, 8, 12 мкс',() => {
+      const profile = encodeUvdProfile({...state,uvdHeightDm:3999,pressure:'QFE',emergency:true,fuel:100});
+      const invalid = profile.bits.slice();
+      invalid.splice(2,4,1,1,1,1);
+      let rejected = false;
+      try { decodeUvdProfile(invalid); } catch (error) { rejected = error instanceof RangeError; }
+      return rejected && UVD_ZK2.map(item=>item.length).join()==='2,4,4,4,1,1,4' && profile.bits.length===UVD_WORD_BITS &&
+        profile.bits[14]===0 && profile.bits[15]===1 && FUEL.length===15 && decodeUvdProfile(profile.bits).heightDm===3999 &&
+        decodeBoard(encodeBoard('89009'))==='89009' && matchesTimes([activePulse(1,1).time-activePulse(0,0).time,
+          activePulse(1,1).time-activePulse(1,0).time,activePulse(0,1).time-activePulse(1,0).time],[4,8,12]);
+    });
+    check('Дальность: 1 км ≈ 6,67 мкс, длины УВД и RBS',() =>
+      Math.abs(radarDelay(1)-6.67)<.01 && Math.round(replyLength(UVD_LENGTH))===54 &&
+      replyLength(F2).toFixed(1)==='3.0' && replyLength(F2+SPI_OFFSET).toFixed(1)==='3.7');
+    check('RBS: нет полей позывного, бортового номера и топлива',() => {
+      const decoded = Object.assign({},...MODE.RBS.codes.map(({id}) => packet(state,'RBS',id,0).decoded));
+      return Object.keys(decoded).sort().join()==='altFt,spi,squawk';
+    });
+    check('Запрос: P2 от P1, длительность всех импульсов 0,8 мкс',() =>
+      Object.values(MODE).flatMap(mode=>mode.codes).every(({gap}) => {
+        const pulses = requestPulses(gap,false);
+        return pulses[1].time-pulses[0].time===2 && pulses[2].time-pulses[0].time===gap && pulses.every(pulse=>pulse.width===.8);
+      }));
+    check('Сравнение P1, P2 и P3 на полном обороте',() => {
+      for (let angle=-180;angle<180;angle+=.25) {
+        const {p1,p2,p3,main,accept} = antennaResponse(angle,false);
+        const inside = Math.abs(angle)<MAIN_LOBE.halfWidth;
+        const ordered = inside ? p1>p2 && p3>p2 : p2>p1 && p2>p3;
+        if (main!==inside || accept!==inside || !ordered) return false;
+      }
+      return true;
+    });
+    check('Подавление бокового лепестка',() =>
+      antennaResponse(0,false).accept && !antennaResponse(37,false).accept && antennaResponse(37,true).accept);
+    check('Совместимость режимов и классов ответчика',() => {
+      const cases = [
+        ['domestic',[true,true,true,false]],['a',[false,true,false,false]],['ac',[false,true,true,false]],
+        ['s',[false,false,false,true]]
+      ];
+      const queries = [['УВД','ЗК1'],['RBS','A'],['RBS','C'],['S',undefined]];
+      return cases.every(([type,expected]) => queries.every(([mode,query],i) =>
+        !compatibilityReason({type},mode,query)===expected[i]));
+    });
+    check('Только A: принят squawk, высоты в ответе нет',() => {
+      const demo = {...state,type:'a',mode:'RBS',power:true,range:149,offset:0};
+      const onlyA = observe(demo,0).decoded;
+      const both = observe({...demo,type:'ac'},0).decoded;
+      return onlyA?.squawk===demo.squawk && !('altFt' in onlyA) && both?.altFt===demo.alt;
+    });
+    check('S: 2²⁴ адресов, hex ↔ 24 бита, включая ведущие нули',() =>
+      2**24===16777216 && ['000000','001A09','A12BCD','FFFFFF'].every(address =>
+        sAddressBits(address).length===24 && decodeSAddress(sAddressBits(address))===address) && !validSAddress('A12BGD'));
+    check('S: персональный запрос только после сквиттера и строго по принятому адресу',() => {
+      const idle = createModeSState();
+      if (addressModeS(idle,idle.address,12600)!==idle) return false;
+      const detected = receiveSquitter(idle);
+      if (detected.detected!==idle.address || detected.reply || addressModeS(detected,'000000',12600)!==detected) return false;
+      const exchange = addressModeS(detected,idle.address,12600);
+      return exchange.reply?.address===idle.address && exchange.request.bits===sAddressBits(idle.address) &&
+        exchange.request.pulses.join()==='P2,P1,P3' && exchange.request.suppression===35 &&
+        createModeSState('000000').detected===null;
+    });
+  }
+
+  setupRadarGrid();
+  drawLobes($('sweep'),160,144,RADAR_RADIUS);
+  drawLobes($('beam-rotation'),160,140,RADAR_RADIUS);
+  setupBeam();
+  setupDiagram();
+  setupMissions();
+  setupControls();
+  setupModeS();
+  loadExample(2,true);
+  showDetailed(false);
+  runSelfTests();
+  requestAnimationFrame(frame);
+  clock();
+})();
+</script>
+</body>
+</html>

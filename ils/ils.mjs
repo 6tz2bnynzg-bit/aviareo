@@ -1,7 +1,7 @@
 import {signalPaths} from '../signal-paths.mjs';
 import {setupPlotFocus} from '../plot-focus.mjs';
 import {approachViews} from './views.mjs';
-import {schematic} from './schematics.mjs?v=83';
+import {schematic} from './schematics.mjs?v=84';
 
 const $ = id => document.getElementById(id);
 const paintPaths = signalPaths($('blocks'));

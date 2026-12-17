@@ -2214,9 +2214,9 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
     encoder:{x:561,y:79,text:['Ш','УВД / RBS'],fault:'Ш',description:'Шифратор собирает ответную посылку из доступных бортовых данных.'},
     txu:{x:687,y:45,text:['ПРД','740 МГц'],mode:'УВД',fault:'ПРД',description:'Передатчик излучает ответ УВД на частоте 740 МГц через АО и её переключатель.'},
     txr:{x:687,y:113,text:['ПРД','1090 МГц'],mode:'RBS',fault:'ПРД',description:'Передатчик излучает ответ RBS на частоте 1090 МГц через АМ и её переключатель.'},
-    sourceCode:{x:205,y:239,text:['Набор кода'],description:'Бортовой набор кода. Для ответа A используется squawk, для ЗК1 — бортовой номер.'},
-    sourceAlt:{x:314,y:239,text:['Баровысотомер'],description:'Поставляет барометрическую высоту в посылки C или ЗК2.'},
-    sourceFuel:{x:423,y:239,text:['Топливомер'],mode:'УВД',description:'Поставляет остаток топлива для ответа ЗК2.'},
+    sourceCode:{x:160,width:107,y:239,text:['Набор кода'],description:'Бортовой набор кода. Для ответа A используется squawk, для ЗК1 — бортовой номер.'},
+    sourceAlt:{x:284,width:136,y:239,text:['Баровысотомер'],description:'Поставляет барометрическую высоту в посылки C или ЗК2.'},
+    sourceFuel:{x:437,width:108,y:239,text:['Топливомер'],mode:'УВД',description:'Поставляет остаток топлива для ответа ЗК2.'},
     bridge:{x:561,y:239,text:['БС'],description:'Блок сопряжения передаёт данные бортовых источников в шифратор.'}
   };
   const WIRES = [
@@ -2228,9 +2228,9 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
     ['txu','apu','M776 66 H813 V187 H162 V87'],
     ['txr','apr','M776 134 H798 V170 H188 V155'],
     ['apu','ao','M125 74 H105'],['apr','am','M125 142 H105'],
-    ['sourceCode','bridge','M249 239 V205 H584 V239'],
-    ['sourceAlt','bridge','M357 239 V216 H603 V239'],
-    ['sourceFuel','bridge','M466 239 V227 H627 V239'],
+    ['sourceCode','bridge','M214 239 V205 H584 V239'],
+    ['sourceAlt','bridge','M352 239 V216 H603 V239'],
+    ['sourceFuel','bridge','M491 239 V227 H627 V239'],
     ['bridge','encoder','M605 239 V121']
   ];
 
@@ -2259,9 +2259,9 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
     for (const [key,block] of Object.entries(BLOCKS)) {
       const group = svg('g',{class:'s-node',role:'button',tabindex:'0','data-block':key,
         'aria-label':block.text.join(' ')+' · '+block.description});
-      group.append(svg('title',{},block.description),svg('rect',{x:block.x,y:block.y,width:89,height:42,rx:5}));
+      group.append(svg('title',{},block.description),svg('rect',{x:block.x,y:block.y,width:block.width||89,height:42,rx:4}));
       for (const [i,line] of block.text.entries()) {
-        group.append(svg('text',{x:block.x+44.5,y:block.y+(block.text.length===1 ? 25 : 17+15*i),'text-anchor':'middle'},line));
+        group.append(svg('text',{x:block.x+(block.width||89)/2,y:block.y+(block.text.length===1 ? 25 : 17+15*i),'text-anchor':'middle'},line));
       }
       const show = () => {
         state.diagramNode = key;

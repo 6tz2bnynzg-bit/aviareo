@@ -6,7 +6,7 @@
 <title>ILS — система инструментальной посадки</title>
 <link rel="stylesheet" href="../site.css?v=65">
 <link rel="stylesheet" href="./ils.css">
-<script type="module" src="./ils.mjs?v=79"></script>
+<script type="module" src="./ils.mjs?v=80"></script>
 <link rel="stylesheet" href="../theme.css?v=71">
 <link rel="stylesheet" href="./nav.css?v=76">
 </head>
@@ -93,6 +93,11 @@
       <div id="blocks" class="diagram-wrap" tabindex="0" aria-label="Интерактивная блок-схема"></div>
       <div class="block-actions">
         <p id="block-note" class="small" aria-live="polite"></p>
+      </div>
+      <div id="ident-panel" hidden style="margin:8px 0">
+        <button id="ident-play" type="button" class="plain">▶ Слушать «I-ABC»</button>
+        <span style="display:inline-block;margin:6px 10px;font:600 15px system-ui;color:var(--blue);word-spacing:8px" aria-label="Код Морзе">I ··　 A ·−　 B −···　 C −·−·</span>
+        <span id="ident-status" class="small" role="status"></span>
       </div>
       <section id="nav-tuner" hidden aria-label="Настройка частоты ILS">
         <div class="nav-unit">

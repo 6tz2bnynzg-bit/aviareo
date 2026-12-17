@@ -24,7 +24,7 @@ const markers = [
 const navDetails = {
   tune:[[],'На пульте выбирают частоту КРМ. Бортовая аппаратура настраивает ГРМ на сопряжённую частоту.'],
   receiver:[['rf','audio'],'Детектор снимает огибающую несущей. После удаления постоянной составляющей остаётся смесь 90 и 150 Гц.'],
-  ident:[[],'В телефонном канале выделяется тон опознавания курсового маяка 1020 Гц.'],
+  ident:[[],'Телефонный канал выделяет позывной курсового маяка. Учебный пример I-ABC передаётся азбукой Морзе тоном 1020 Гц.'],
   gain:[['audio'],'Усилитель основного канала передаёт смесь 90 и 150 Гц на два фильтра.'],
   'gain-check':[['audio'],'Усилитель контрольного канала передаёт ту же смесь 90 и 150 Гц в параллельный тракт.'],
   tone90:[['audio','tones'],'Фильтр выделяет тон 90 Гц. Он сильнее слева от линии курса и выше глиссады.'],
@@ -69,7 +69,10 @@ function highlight() {
   const [related,note] = block ?? [[], 'Выберите блок, чтобы увидеть его назначение и связанные графики.'];
   $('block-note').textContent = note;
   $('nav-tuner').hidden = selected !== 'tune';
-  document.querySelector('.signals').hidden = selected === 'tune';
+  const ident = selected==='ident' && mode==='loc';
+  $('ident-panel').hidden = !ident;
+  if (!ident) stopIdent();
+  document.querySelector('.signals').hidden = selected === 'tune' || ident;
   for (const element of query('[data-block]')) element.setAttribute('aria-pressed', element.dataset.block === selected);
   const charts = $('charts');
   const current = [...charts.children];
@@ -346,6 +349,64 @@ for (const button of query('[data-marker]')) button.addEventListener('click',()=
   $('range').value = button.dataset.marker;
   render();
 });
+let identContext, identTone;
+let identRequest = 0;
+const playIdent = $('ident-play');
+function stopIdent(){
+  if (!identTone && !playIdent.disabled) return;
+  identRequest++;
+  if (identTone) {
+    identTone.onended = null;
+    identTone.stop();
+    identTone.disconnect();
+    identTone = null;
+  }
+  playIdent.disabled = false;
+  playIdent.textContent = '▶ Слушать «I-ABC»';
+}
+playIdent.onclick = async () => {
+  if (identTone) return stopIdent();
+  const request = ++identRequest;
+  playIdent.disabled = true;
+  $('ident-status').textContent = '';
+  try {
+    const ac = identContext ??= new AudioContext();
+    await ac.resume();
+    if (request !== identRequest) return;
+    const osc = ac.createOscillator(), gain = ac.createGain();
+    osc.frequency.value = 1020;
+    osc.connect(gain).connect(ac.destination);
+    gain.gain.value = 0;
+    const unit = .12;
+    let at = ac.currentTime + .03;
+    for (const letter of ['..','.-','-...','-.-.']) {
+      for (const symbol of letter) {
+        const end = at + (symbol==='.' ? unit : 3*unit);
+        gain.gain.setValueAtTime(0,at);
+        gain.gain.linearRampToValueAtTime(.08,at+.005);
+        gain.gain.setValueAtTime(.08,end-.005);
+        gain.gain.linearRampToValueAtTime(0,end);
+        at = end + unit;
+      }
+      at += 2*unit;
+    }
+    osc.start();
+    osc.stop(at-3*unit+.01);
+    identTone = osc;
+    osc.onended = () => {
+      osc.disconnect();
+      identTone = null;
+      playIdent.textContent = '▶ Слушать «I-ABC»';
+    };
+    playIdent.disabled = false;
+    playIdent.textContent = '■ Остановить';
+  } catch {
+    if (request !== identRequest) return;
+    stopIdent();
+    $('ident-status').textContent = 'Не удалось включить звук. Проверьте разрешения браузера.';
+  }
+};
+window.addEventListener('pagehide',stopIdent);
 activate('loc');
 
 // FAA AIM, Frequency Pairs Allocated for ILS. Values in hundredths of MHz.

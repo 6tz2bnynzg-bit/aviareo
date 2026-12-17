@@ -1,7 +1,10 @@
+import {signalPaths} from '../signal-paths.mjs';
+import {setupPlotFocus} from '../plot-focus.mjs';
 import {approachViews} from './views.mjs';
-import {schematic} from './schematics.mjs';
+import {schematic} from './schematics.mjs?v=71';
 
 const $ = id => document.getElementById(id);
+const paintPaths = signalPaths($('blocks'));
 const query = selector => [...document.querySelectorAll(selector)];
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const ru = (n, digits = 1) => new Intl.NumberFormat('ru-RU', {maximumFractionDigits: digits}).format(n);
@@ -62,6 +65,7 @@ function selectedBlock() {
   return selected ? $('blocks').querySelector('[data-block="'+selected+'"]') : null;
 }
 
+const focusPlots = setupPlotFocus($('charts'));
 function highlight() {
   const block = mode === 'mkr' ? markerDetails[selected] : navDetails[selected] ?? navDetails[selected?.replace(/-check$/, '')];
   const [related,note] = block ?? [[], 'Выберите блок, чтобы увидеть его назначение и связанные графики.'];
@@ -77,6 +81,8 @@ function highlight() {
     || Number(a.dataset.index) - Number(b.dataset.index));
   for (const element of current) element.dataset.active = related.includes(element.dataset.plot);
   if (ordered.some((element,i) => element !== current[i])) charts.append(...ordered);
+  paintPaths();
+  focusPlots(mode + ':' + selected);
 }
 
 function showCharts(graphs,key) {

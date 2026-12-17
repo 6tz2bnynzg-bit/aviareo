@@ -10,6 +10,7 @@
     .sro-site-nav {margin:0}
     @media(max-width:480px) {.sro-site-nav a {padding-inline:7px}}
   </style>
+<link rel="stylesheet" href="../theme.css?v=70">
 </head>
 <body style="margin:0" data-sro-standalone>
 <div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/" aria-current="page">СРО</a></div></nav></div>
@@ -21,9 +22,9 @@
 :host {
   display:block;
   color-scheme:only light;
-  --surface:#fff; --soft:#f5f8fa; --ink:#172a38; --muted:#526272;
-  --border:#d9e1e8; --accent:#1b5b88; --accent-ink:#fff; --green:#256a57;
-  --warn:#9d471e; --error:#9c1d1d;
+  --surface:#fff; --soft:#f5f8fa; --ink:#303d4d; --muted:#526477;
+  --border:#dbe3eb; --accent:#496f94; --accent-ink:#fff; --green:#327568;
+  --warn:#a56536; --error:#9c1d1d;
   font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--ink); background:var(--surface);
 }
@@ -164,9 +165,9 @@ h3 {font-size:.96rem}
 .scope svg .pulse-p2 {fill:var(--warn)}
 .scope svg .uncertain {fill:var(--soft);stroke:#778a98;stroke-dasharray:4 3}
 .scope svg .changed {fill:var(--warn);stroke:var(--warn);stroke-width:1.3}
-.scope svg .s-mark {fill:#9d471e18;stroke:var(--warn);stroke-dasharray:3 3}
+.scope svg .s-mark {fill:#a5653618;stroke:var(--warn);stroke-dasharray:3 3}
 .scope svg .hit {fill:transparent;stroke:transparent;cursor:pointer}
-.scope svg .hit:hover,.scope svg .hit:focus-visible {fill:#1b5b881a;stroke:var(--accent)}
+.scope svg .hit:hover,.scope svg .hit:focus-visible {fill:#496f941a;stroke:var(--accent)}
 .scope svg .highlight {filter:drop-shadow(0 0 2px var(--warn))}
 .scope-out {min-height:1.3em;padding-top:3px;color:var(--muted);font-size:.77rem}
 .scope-out button {color:var(--accent-ink);background:var(--accent);min-height:29px;font-size:.75rem}
@@ -310,8 +311,8 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
 @media(max-width:760px) {
   .coding-grid {grid-template-columns:minmax(0,1fr)}
 }
-.radar-lobe-main {fill:#1b5b8826;stroke:var(--accent);stroke-width:1}
-.radar-lobe-side {fill:#256a571a;stroke:var(--green);stroke-width:1}
+.radar-lobe-main {fill:#496f9426;stroke:var(--accent);stroke-width:1}
+.radar-lobe-side {fill:#3275681a;stroke:var(--green);stroke-width:1}
 .radar-beam-axis {stroke:var(--accent);stroke-width:1;stroke-dasharray:3 4}
 .radar-beam-info {width:100%;display:grid;gap:4px;padding:4px 5px 3px;border-top:1px solid var(--border)}
 .radar-beam-legend {display:flex;flex-wrap:wrap;gap:3px 10px;color:var(--muted);font-size:.72rem}
@@ -350,6 +351,20 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
 .uvd-bit-error:empty,#comparison-error:empty {display:none}
 .timeline-range {max-width:22em;margin-top:6px}
 .scope-scroll#coding-answer-wave,.scope-scroll#answer-wave {align-self:stretch}
+
+:host {background:var(--page,#f5f7fa);font:400 16px/1.45 var(--ui-font,system-ui)}
+:host(:not([data-detailed])) .shell {max-width:1000px;padding:0 24px 40px}
+:host(:not([data-detailed])) .hero,.shell .hero {padding:24px 0 16px}
+:host(:not([data-detailed])) .hero h1,.shell .hero h1 {font:var(--title);letter-spacing:-.035em}
+.shell .hero p {font:var(--subtitle);margin-top:5px;max-width:none}
+.shell h2,.shell .module>summary {font:var(--section);letter-spacing:-.02em}
+.shell h3 {font:var(--subhead);letter-spacing:-.01em}
+.shell .card,.shell .module {border-radius:var(--radius,10px)}
+.shell .mono,.shell output,.shell .freq,.shell .registers select,.shell svg text {font-family:var(--ui-font,system-ui);font-variant-numeric:tabular-nums}
+.shell button {font-size:14px;border-radius:7px;font-weight:550}
+.shell input {accent-color:var(--accent)}
+.shell .quick button[aria-pressed=true]:not(.primary):not(#quick-alert){background:var(--selection,#e7eff6);color:#325677;border-color:var(--accent)}
+@media(max-width:700px){:host(:not([data-detailed])) .shell{padding-inline:14px}.shell .hero p{font-size:15px}}
 </style>
 <main class="shell">
   <header>
@@ -360,14 +375,14 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
       </div>
     </div>
     <div class="hero">
-      <h1>Самолётный ответчик</h1>
-      <p class="quick-intro">Измените код или высоту и посмотрите, что увидит диспетчер.</p>
+      <h1>СРО</h1>
+      <p class="quick-intro">Самолётный радиолокационный ответчик</p>
     </div>
   </header>
 
   <div class="quick" id="quick-view">
     <section class="card" aria-labelledby="quick-panel-title">
-      <h2 id="quick-panel-title">Ответчик</h2>
+      <h2 id="quick-panel-title">Ответчик</h2><p style="font-size:14px;color:var(--muted);margin:-6px 0 12px">Измените код или высоту и посмотрите, что увидит диспетчер.</p>
       <div class="quick-fields">
         <label class="field quick-field"><span>Режим ВРЛ</span><select id="quick-mode" data-bind="mode"></select></label>
         <div class="cluster mode-queries" data-mode-queries role="group" aria-label="Запрос"></div>
@@ -531,7 +546,7 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
               <circle id="primary-mark" r="3.3" fill="var(--muted)"/>
               <path id="secondary-mark" d="M0 -5 5 0 0 5 -5 0Z" fill="var(--accent)" stroke="var(--surface)"/>
             </g>
-            <circle id="preview-target" r="5" fill="#9d471e22" stroke="var(--warn)" stroke-dasharray="2 2" pointer-events="none" hidden/>
+            <circle id="preview-target" r="5" fill="#a5653622" stroke="var(--warn)" stroke-dasharray="2 2" pointer-events="none" hidden/>
           </svg>
           <div class="radar-corner radar-track">
             <span id="radar-key"></span>
@@ -827,15 +842,15 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
   const C_KM_PER_US = .299792458;
   const TIMELINE_ZOOMS = [1,2,4];
   const UVD_HEIGHT = [
-    {name:'Десятки км',short:'10 км',length:2,max:3,color:'#1b5b88'},
-    {name:'Километры',short:'1 км',length:4,max:9,color:'#1b5b88'},
-    {name:'Сотни метров',short:'100 м',length:4,max:9,color:'#1b5b88'},
-    {name:'Десятки метров',short:'10 м',length:4,max:9,color:'#1b5b88'}
+    {name:'Десятки км',short:'10 км',length:2,max:3,color:'#496f94'},
+    {name:'Километры',short:'1 км',length:4,max:9,color:'#496f94'},
+    {name:'Сотни метров',short:'100 м',length:4,max:9,color:'#496f94'},
+    {name:'Десятки метров',short:'10 м',length:4,max:9,color:'#496f94'}
   ];
   const UVD_ZK2 = [...UVD_HEIGHT,
-    {name:'Давление',short:'15',length:1,color:'#674989'},
+    {name:'Давление',short:'15',length:1,color:'#756291'},
     {name:'Бедствие',short:'16',length:1,color:'#9c3548'},
-    {name:'Топливо',short:'17–20',length:4,color:'#9d471e'}
+    {name:'Топливо',short:'17–20',length:4,color:'#a56536'}
   ];
   const FUEL = [5,10,15,20,25,30,35,40,45,50,60,70,80,90,100];
   const GRAY_COARSE = ['D2','D4','A1','A2','A4','B1','B2','B4'];
@@ -1800,8 +1815,8 @@ footer {display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margi
       (pair && Math.abs(pair.before-pair.after)>100 ? ' (переход на несколько шагов)' : ''));
   }
 
-  const UVD_BOARD_COLORS = ['#256a57','#1b5b88','#674989','#9d471e','#9c3548'];
-  const UVD_PREFIX_COLORS = {coordinate:'#256a57',key:'#674989'};
+  const UVD_BOARD_COLORS = ['#327568','#496f94','#756291','#a56536','#9c3548'];
+  const UVD_PREFIX_COLORS = {coordinate:'#327568',key:'#756291'};
 
   function uvdFields(query) {
     return query==='ЗК1' ? UVD_BOARD_COLORS.map((color,i) => ({

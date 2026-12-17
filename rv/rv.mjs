@@ -1,15 +1,17 @@
+import {signalPaths} from '../signal-paths.mjs';
 import {initialHeight,maximumHeight,minimumHeight,observe} from './model.mjs';
-import {charts,drawGraph,guideCharts,sweepReadings} from './plots.mjs';
-import {blocks,schematic} from './schemes.mjs';
+import {modulationInput,charts,drawGraph,guideCharts,sweepReadings} from './plots.mjs?v=75';
+import {blocks,schematic} from './schemes.mjs?v=75';
 import {tourSnapshot,walkthroughs} from './tour.mjs';
 
 const $ = id => document.getElementById(id);
+const paintPaths = signalPaths($('scheme-svg'));
 const query = selector => [...document.querySelectorAll(selector)];
 const format = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
 const n = value => format.format(value);
 let mode = 'direct';
 let height = initialHeight;
-const selected = {direct:'mix',tracking:'mix'};
+const selected = {direct:'mod',tracking:'mod'};
 let series = [];
 let sweepRunning = false;
 let sweepPosition = 0;
@@ -116,10 +118,22 @@ function showSelection() {
     item.setAttribute('aria-pressed',item.dataset.block===id);
   }
   for (const wire of query('#scheme-svg [data-for]')) wire.classList.toggle('is-active',wire.dataset.for.split(' ').includes(id));
+  const more = $('more-signals');
+  if (more.dataset.block !== mode+':'+id) {
+    $('extra-plots').checked = false;
+    more.dataset.block = mode+':'+id;
+  }
+  more.hidden = entry.input.length <= 1 && entry.output.length <= 1;
+  paintPaths();
   $('block-sweep-tools').hidden = !entry.input.includes('sweeps');
   for (const side of ['input','output']) {
     $(side+'-plots').hidden = entry[side].length === 0;
-    $('block-'+side).innerHTML = entry[side].map(key=>drawGraph(series.find(item=>item.id===key),side)).join('');
+    $('block-'+side).innerHTML = ($('extra-plots').checked ? entry[side] : entry[side].slice(0,1)).map(key=>{
+      const plot = id==='rf' && key==='modulation'
+        ? modulationInput(observe(height,mode))
+        : series.find(item=>item.id===key);
+      return drawGraph(plot,side);
+    }).join('');
   }
   paintSweep();
 }
@@ -153,6 +167,7 @@ function showGuide(model) {
   }
   for (const wire of query('#scheme-svg [data-for]')) wire.classList.toggle('is-active',stage.routes.includes(wire.dataset.for));
   $('scheme-svg').querySelector('[data-guide-flag]')?.classList.toggle('is-shown',Boolean(snapshot.warning));
+  paintPaths();
   $('guide-title').textContent = stage.title;
   $('guide-status').textContent = snapshot.status;
   $('guide-status').dataset.warning = Boolean(snapshot.warning);
@@ -187,11 +202,30 @@ function showGuideLayout() {
   if (!guided) $('scheme-svg').querySelector('[data-guide-flag]')?.classList.remove('is-shown');
 }
 
+$('extra-plots').addEventListener('change',showSelection);
+const comparisons = {direct:['sweeps','beat'], tracking:['sweeps','beat']};
+const selectors = [$('first-plot'),$('second-plot')];
+selectors.forEach((select,index)=>{
+  select.addEventListener('change',()=>{
+    const pair = comparisons[mode];
+    if (select.value === pair[1-index]) pair.reverse();
+    else pair[index] = select.value;
+    showGallery();
+  });
+});
+
 function showGallery() {
-  if ($('all-plots').open) {
-    $('gallery').innerHTML = series.map(plot=>drawGraph(plot,'all')).join('');
-    paintSweep();
-  }
+  if (!$('all-plots').open) return;
+  const pair = comparisons[mode];
+  selectors.forEach((select,index)=>{
+    if (select.dataset.mode !== mode) {
+      select.replaceChildren(...series.map(plot=>new Option(plot.title,plot.id)));
+      select.dataset.mode = mode;
+    }
+    select.value = pair[index];
+  });
+  $('gallery').innerHTML = pair.map(id=>drawGraph(series.find(plot=>plot.id===id),'all')).join('');
+  paintSweep();
 }
 
 function render() {

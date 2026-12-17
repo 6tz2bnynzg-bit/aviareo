@@ -27,6 +27,15 @@ function illustrativeWave(time,tracking,amplitude) {
   return amplitude*Math.sin(2*Math.PI*(12*time+8*integratedSweep));
 }
 
+export function modulationInput(model) {
+  const tracking = model.tracking;
+  const voltage = t => (transmitterCycle(t,tracking)+1)/2;
+  return plot('modulation',tracking?'НЧ-сигнал от ЧМ · пила':'НЧ-сигнал от ГНЧ · треугольник',2,[0,1],{
+    xUnit:' Tм',curves:[{kind:'tx',vertices:sweepVertices(2,1,0,tracking,voltage,[0,1])}],
+    labels:[legend('tx','Период Tм = '+number.format(model.period*1000)+' мс')]
+  });
+}
+
 function sweepVertices(window,period,shift,tracking,frequency,[bottom,top]) {
   const vertices = [[0,frequency(0)]];
   const edges = tracking
@@ -112,7 +121,7 @@ export function charts(model) {
       ...periodicAxes,curves:[{kind:'tx',vertices:sweepVertices(sweepWindow,tm,0,tracking,mod,[0,1])}],labels:[legend('tx','Период Tм = '+number.format(tm)+' мс')]}),
     plot('carrier','Частота передатчика f₁',sweepWindow,[-50,50],{
       ...periodicAxes,curves:[{kind:'tx',vertices:sweepVertices(sweepWindow,tm,0,tracking,frequency,[-50,50])}],labels:carrierLabels,yUnit:' МГц'}),
-    plot('txwave','СВЧ-колебания передатчика',2,[-1,1],{
+    plot('txwave','Высокочастотный сигнал с частотной модуляцией',2,[-1,1],{
       ...illustrativeAxes,curves:[txWave],
       labels:[legend('tx','Чем выше частота, тем ближе гребни'),illustrativeNote]}),
     plot('incoming','Эхо от поверхности · задержанная частота',8,rampRange,{
@@ -271,7 +280,7 @@ export function drawGraph(data,instance) {
   const xAxis=data.xt.map(n=>'<path class="grid" d="M'+X(n)+' 12V112"/><text x="'+X(n)+'" y="130" text-anchor="middle">'+axis(n,data.xUnit)+'</text>').join('');
   const yAxis=data.yt.map(n=>'<path class="grid'+(n===0?' zero':'')+'" d="M57 '+Y(n)+'H447"/><text x="50" y="'+(Y(n)+4)+'" text-anchor="end">'+axis(n,data.yUnit)+'</text>').join('');
   const curves=data.curves.map(trace=>'<path class="trace '+trace.kind+'" d="'+sampled(trace,data.window,X,Y)+'"/>').join('');
-  const marker=data.point ? '<circle cx="'+X(data.point[0])+'" cy="'+Y(data.point[1])+'" r="3.6" fill="#1b5b88"/>' : '';
+  const marker=data.point ? '<circle cx="'+X(data.point[0])+'" cy="'+Y(data.point[1])+'" r="3.6" fill="#496f94"/>' : '';
   const cursor=data.sweep ? '<g class="sweep-marker" aria-hidden="true"><line data-sweep-time x1="57" x2="57" y1="12" y2="112"/><circle data-sweep-tx r="3.7"/><circle data-sweep-echo r="3.7"/></g>' : '';
   const measure=data.sweep ? sweepReadoutMarkup(data.sweep) : '';
   return '<figure class="chart" data-chart="'+data.id+'"><figcaption id="'+labelKey+'">'+data.title+'</figcaption>'+measure+'<svg viewBox="0 0 472 140" role="img" aria-labelledby="'+labelKey+'">'

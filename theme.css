@@ -1,0 +1,85 @@
+/* Общие параметры учебника. Переменные наследует и компонент СРО. */
+:root {
+  --ui-font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --page:#f5f7fa; --surface:#fff; --ink:#303d4d; --muted:#526477;
+  --border:#dbe3eb; --soft:#f2f6fa; --selection:#e7eff6;
+  --blue:#496f94; --rust:#a56536; --green:#327568; --violet:#756291;
+  --line:#526477; --ring:#41698f; --radius:10px;
+  --title:700 clamp(28px,4vw,40px)/1.14 var(--ui-font);
+  --section:650 20px/1.26 var(--ui-font);
+  --subhead:620 16px/1.35 var(--ui-font);
+  --subtitle:400 17px/1.42 var(--ui-font);
+}
+body{background:var(--page);color:var(--ink);font:400 16px/1.45 var(--ui-font)}
+.topbar{color:var(--ink);border-color:var(--border)}
+.topbar .sections a:is(:hover,[aria-current]){background:var(--selection);color:#365d80}
+.topbar a:focus-visible,main :is(button,input,summary,select,a):focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+main:not(.catalog){padding-top:24px;color:var(--ink)}
+main .intro{margin:0 0 16px;align-items:end}
+main .intro h1{font:var(--title);letter-spacing:-.035em;color:var(--ink)}
+main .intro p{font:var(--subtitle);margin:5px 0 0;color:var(--muted)}
+main h2,main .section-head h2,main .panel h2,dialog .section-head h2{font:var(--section);letter-spacing:-.02em;color:var(--ink)}
+main h3,main .panel h3{font:var(--subhead);letter-spacing:-.01em}
+.catalog h1{font:var(--title);font-size:clamp(34px,4.1vw,56px);letter-spacing:-.045em;line-height:1.07}
+.catalog h2{font-size:clamp(22px,2.2vw,28px)}
+.catalog p{color:var(--muted)}
+.catalog .lead{color:var(--ink)}
+.catalog .tile{border-color:var(--border);border-radius:14px}
+main :is(.panel,.schematic,.card,.instrument,.controls,.chart,.scheme-wrap){
+  border-color:var(--border);border-radius:var(--radius);background:var(--surface)
+}
+main :is(.chart,.linked,.linked-info,.control-strip){border-radius:8px}
+main :is(.linked,.linked-info){background:var(--selection);color:#365d80}
+main button:not(#kiKnob),main select,dialog button{font-family:var(--ui-font);font-weight:550;font-size:14px;border-radius:7px}
+main :is(input,summary){accent-color:var(--blue)}
+main input[type=range]{cursor:pointer}
+main :is(.channels,.segmented,.beam-picker,.sweep-controls) button[aria-pressed=true],main .plain:hover{
+  background:var(--selection);border-color:var(--blue);color:#325677
+}
+main #pause{background:var(--blue)}
+main :is(.small,.muted,.block-note,.sources,.legend),main #block-note{color:var(--muted)}
+main :is(.small,#block-note,#block-description,.chart figcaption){font-size:14px;line-height:1.5}
+main .chart figcaption{font-weight:620}
+main :is(output,.readings,#stats){font-variant-numeric:tabular-nums}
+main .scheme-wrap{padding:8px;border:1px solid var(--border);margin-top:10px}
+main .scheme-wrap .scheme{box-shadow:none}
+:is(main,dialog) :is(.scheme,.diagram,.chart) text{font-family:var(--ui-font)}
+:is(main,dialog) .diagram{color:var(--ink)}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target) text{fill:var(--ink);font-weight:550}
+:is(main,dialog) :is(.node rect,.scheme-node rect,.diagram-box){stroke:var(--line);stroke-width:1.4;rx:4px}
+:is(main,dialog) :is(.diagram-wire,.diagram-frame){stroke:var(--line)}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target):is(:hover,:focus-visible,.selected,[aria-pressed=true]) :is(rect,.diagram-box,.diagram-hit){
+  fill:var(--selection);stroke:var(--blue);stroke-width:2.2
+}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target):focus-visible rect{stroke-dasharray:4 2}
+main .charts>.chart[data-active=true]{border-color:var(--blue)}
+main .more-plots{display:flex;align-items:center;gap:7px;margin:12px 0;color:var(--blue);font-size:14px;cursor:pointer}
+.more-plots input{margin:0}
+main #input-title{color:var(--blue)}
+main #output-title{color:var(--rust)}
+@media(max-width:700px){
+  main:not(.catalog){padding-top:16px}
+  main .intro p{font-size:15px}
+  .catalog h1{font-size:clamp(25px,7vw,38px)}
+}
+main .more-plots[hidden],main #charts>[hidden]{display:none}
+main :is(.flight-panel,.result-panel,.antenna-view,.other-view){background:white;border-radius:var(--radius)}
+main #charts.charts:not(:has(> :not([hidden]) ~ :not([hidden]))) {grid-template-columns:minmax(0,1fr);max-width:620px}
+main .diagram-loc{font-size:12.5px}
+main .diagram-target text{letter-spacing:-.02em}
+main .intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* Structural diagrams share the ARK input/output colours. */
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target) {cursor:pointer}
+:is(main,dialog) :is(.node rect,.scheme-node rect,.diagram-box,.diagram-hit,.edge,path[data-for]) {
+  transition:stroke .15s,fill .15s,opacity .15s,stroke-width .15s
+}
+:is(main,dialog) svg path[data-for][data-signal] {stroke-width:2.5;opacity:1}
+:is(main,dialog) svg path[data-for][data-signal=in] {stroke:var(--blue)}
+:is(main,dialog) svg path[data-for][data-signal=out] {stroke:var(--rust)}
+:is(main,dialog) svg path[data-for][data-signal=dim] {stroke:var(--line);opacity:.48;stroke-width:1.55}
+:is(main,dialog) .diagram-target:is(:hover,[aria-pressed=true],:focus-visible) .diagram-box {fill:var(--selection);stroke:var(--blue);stroke-width:2.2}
+:is(main,dialog) .diagram-target:is(:hover,[aria-pressed=true],:focus-visible) .diagram-hit {fill-opacity:.6}
+@media(prefers-reduced-motion:reduce){
+  :is(main,dialog) svg :is(rect,path,circle){transition:none}
+}

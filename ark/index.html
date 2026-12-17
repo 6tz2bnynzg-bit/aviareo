@@ -13,7 +13,7 @@ svg{display:block;width:100%;height:auto}
 .scheme{min-width:650px}
 .scheme text{font-family:system-ui,sans-serif}
 .node{cursor:pointer;outline:none}
-.node rect{fill:#fff;stroke:#353535;stroke-width:1.3}
+.node rect{fill:#fff;stroke:#526477;stroke-width:1.3}
 .node text{fill:#161616;font-size:13px;pointer-events:none}
 .node:hover rect,.node.selected rect{fill:#eee;stroke:#161616;stroke-width:2}
 .node:focus-visible rect{stroke:#161616;stroke-width:2.4;stroke-dasharray:4 2}
@@ -26,13 +26,15 @@ svg{display:block;width:100%;height:auto}
 @media(max-width:620px){.scheme{min-width:590px}section+section{margin-top:15px}}
 @media print{.scheme{min-width:0}.scheme-wrap{overflow:visible}.figure-wrap{max-width:17cm}}
 </style>
-<link rel="stylesheet" href="lab.css?v=55"></head>
+<link rel="stylesheet" href="lab.css?v=55"><link rel="stylesheet" href="../theme.css?v=71">
+</head>
 <body>
 <div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/" aria-current="page">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
 <main>
+<header class="intro"><div><h1>АРК</h1><p>Автоматический радиокомпас</p></div></header>
 
 <section aria-labelledby="scheme-title">
-<h1 id="scheme-title">Структурная схема АРК</h1>
+<h2 id="scheme-title">Структурная схема</h2>
 <div class="scheme-wrap" tabindex="0" aria-label="Блок-схема, с горизонтальной прокруткой на узком экране">
 <svg id="scheme" class="scheme" viewBox="0 0 950 358" role="group" aria-labelledby="scheme-title"></svg>
 </div>
@@ -44,15 +46,15 @@ svg{display:block;width:100%;height:auto}
 <div class="instrument">
 <svg viewBox="-175 -178 350 339" role="img" aria-label="Самолёт, эквивалентная рамка и неподвижная ПРС">
 <circle r="149" fill="#fafcff" stroke="#d7dee8"/><g id="ticks"></g>
-<g fill="#16a34a"><text y="-161" text-anchor="middle" font-weight="bold">ПРС</text><circle cy="-149" r="5"/></g>
+<g fill="#36795d"><text y="-161" text-anchor="middle" font-weight="bold">ПРС</text><circle cy="-149" r="5"/></g>
 <g id="plane"><path stroke="#334155" stroke-dasharray="6 4" d="M0 -120V120"/><path fill="#334155" d="M0 -79Q8 -76 8 -49L9 -21 71 16V25L9 10 5 54 24 68V74L0 69 -24 74V68L-5 54 -9 10 -71 25V16L-9 -21 -8 -49Q-8 -76 0 -79"/></g>
-<g id="loop" fill="#7c3aed"><g id="lobes" style="display:none"><path d="M0 0a55 55 0 1 1 110 0a55 55 0 1 1 -110 0a55 55 0 1 1 -110 0a55 55 0 1 1 110 0" fill-opacity=".12" stroke="#7c3aed"/><text x="-84" y="-10" font-size="21">−</text><text x="70" y="-10" font-size="21">+</text></g>
-<path stroke="#7c3aed" stroke-width="6" stroke-linecap="round" d="M-104 0H104"/>
-<path fill="#0d9488" d="M-2 0V-97H-8L0 -117 8 -97H2V0Z"/></g>
-<path stroke="#16a34a" stroke-dasharray="5 4" stroke-width="2" d="M0 0V-149"/>
-<path id="arc" fill="none" stroke="#dc2626" stroke-width="4"/><circle r="5" fill="white" stroke="#334155"/>
+<g id="loop" fill="#77659b"><g id="lobes" style="display:none"><path d="M0 0a55 55 0 1 1 110 0a55 55 0 1 1 -110 0a55 55 0 1 1 -110 0a55 55 0 1 1 110 0" fill-opacity=".12" stroke="#77659b"/><text x="-84" y="-10" font-size="21">−</text><text x="70" y="-10" font-size="21">+</text></g>
+<path stroke="#77659b" stroke-width="6" stroke-linecap="round" d="M-104 0H104"/>
+<path fill="#397e77" d="M-2 0V-97H-8L0 -117 8 -97H2V0Z"/></g>
+<path stroke="#36795d" stroke-dasharray="5 4" stroke-width="2" d="M0 0V-149"/>
+<path id="arc" fill="none" stroke="#b44842" stroke-width="4"/><circle r="5" fill="white" stroke="#334155"/>
 </svg>
-<div class="row key"><b style="color:#7c3aed">Рамка</b><b style="color:#087d76">Стрелка КУР</b><b style="color:#dc2626">Δ</b></div>
+<div class="row key"><b style="color:#77659b">Рамка</b><b style="color:#326f69">Стрелка КУР</b><b style="color:#b44842">Δ</b></div>
 <details><summary>Как устроена рамка?</summary>Фиолетовая линия показывает плоскость эквивалентной рамки. В гониометре обе рамки закреплены на самолёте. Двигатель вращает ротор, меняя направление минимального приёма. Знаки лепестков обозначают противоположные фазы.</details>
 </div>
 <div class="card"><div class="row"><h2 id="name"></h2><label id="mixLabel"><input type="checkbox" id="mix"> Наложить</label></div>
@@ -157,4 +159,4 @@ function markBlock(id) {
   }
   $('selection').textContent = title(id);
 }
-</script><script src="lab.js?v=57"></script></body></html>
+</script><script src="lab.js?v=71"></script></body></html>

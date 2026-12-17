@@ -1,6 +1,9 @@
+import {signalPaths} from '../signal-paths.mjs';
+import {setupPlotFocus} from '../plot-focus.mjs';
 import {doppler,rad,simulate,surfaceScale,tilt} from './model.mjs';
 
 const $ = id => document.getElementById(id);
+const paintPaths = signalPaths($('scheme'));
 const query = selector => [...document.querySelectorAll(selector)];
 const format = digits => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:digits});
 const whole = format(0);
@@ -13,9 +16,9 @@ let activeBeam = 'b1';
 let activeBlock = null;
 
 const blockNotes = {
-  tx:[['rf'],'Генератор формирует несущую f₀. Тот же сигнал служит опорой для смесителя.'],
-  txa:[['drift','speed'],'Передающая антенна направляет лучи под разными азимутами. Чем больше проекция скорости на луч, тем больше доплеровский сдвиг.'],
-  rxa:[['rf','spectrum','reflection'],'Приёмная антенна собирает отражения от площадки на земле. Луч имеет конечную ширину, поэтому эхо содержит полосу доплеровских частот.'],
+  tx:[['rf'],'ГВЧ формирует сигнал постоянной частоты f₀. Он поступает на передающую антенну и служит опорой для смесителя.'],
+  txa:[['rf'],'Передающая антенна излучает сигнал ГВЧ в сторону земли. Частота f₀ не зависит от скорости и угла сноса.'],
+  rxa:[['rf'],'Приёмная антенна принимает отражённый от земли сигнал. Его частота f₁ = f₀ + Fд зависит от проекции скорости на выбранный луч.'],
   mix:[['rf','mix'],'В смесителе отражённый сигнал сравнивается с опорным. После удаления высокочастотной составляющей остаётся полоса вокруг |f₁ − f₀|.'],
   filter:[['spectrum','filtered'],'УПФ ищет доплеровский сигнал и пропускает узкую полосу вокруг наблюдаемого максимума.'],
   meter:[['filtered','beams'],'Измеритель оценивает частоту в каждом выбранном луче и выдаёт пропорциональный сигнал или код.'],
@@ -73,7 +76,7 @@ function geometry(readings) {
   $('geometry').innerHTML = '<title id="geometry-title">Вид сверху и профиль луча '+(readings.indexOf(selected)+1)+'</title>'
     + '<defs><marker id="track-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4 0 8Z" fill="#203d52"/></marker></defs>'
     + '<text class="view-label" x="12" y="21">Вид сверху</text><text class="view-label" x="276" y="21">Вид сбоку</text>'
-    + '<path d="M255 10V208" stroke="#d9e1e8"/><path class="reference" d="M132 28V203"/>'
+    + '<path d="M255 10V208" stroke="#dbe3eb"/><path class="reference" d="M132 28V203"/>'
     + '<text x="132" y="219" text-anchor="middle">Продольная ось</text>'+beams
     + '<path class="plane" d="'+planeTop+'" transform="translate('+x+' '+y+')"/>'
     + (speedLength ? '<path class="track" d="M'+x+' '+y+'L'+xEnd+' '+yEnd+'" marker-end="url(#track-arrow)"/><text class="view-label" x="'+(xEnd+8)+'" y="'+(yEnd-4)+'">Wп</text>' : '')
@@ -133,6 +136,13 @@ function graph({id,title,x,y,xt,yt,series=[],bars=[],points=[],cursor,legend=[],
 
 function plotData(readings,selected) {
   const peak = Math.abs(selected.peak)/1000;
+  const sent = {color:'b1',fn:t=>.84*wave(24,t-0.007)};
+  const received = {color:'b2',fn:t=>.72*wave(24+selected.peak/6000,t),n:380};
+  const rf = {
+    tx: ['Выход ГВЧ · несущая f₀', [sent], [['b1','Частота постоянна']]],
+    txa: ['Апрд · сигнал к земле', [sent], [['b1','Излучение на частоте f₀']]],
+    rxa: ['Апрм · отражённый сигнал f₁', [received], [['b2','Fд = '+signed(selected.peak/1000)+' кГц']]]
+  }[activeBlock] ?? ['ВЧ на входах смесителя',[sent,received],[['b1','Опора f₀'],['b2','Отражённый f₁']]];
   const moving = state.speed > 0;
   const scale = surfaceScale(state.surface);
   const channels = readings.map((r,i)=>[r.id,'Луч '+(i+1)]);
@@ -148,9 +158,8 @@ function plotData(readings,selected) {
   return [
     {id:'beams',title:'Доплеровский сдвиг по лучам, кГц',...visibleAxis,x:[-.55,readings.length-.45],xt:readings.map((_,i)=>i),xLabel:i=>'Луч '+(i+1),
       bars:readings.map((r,i)=>({at:i,value:r.peak/1000,color:r.id})),cursor:readings.indexOf(selected),legend:beamLegend},
-    {id:'rf',title:'ВЧ на входах смесителя',...timeAxes,x:[0,.4],xt:xTicksRF,
-      series:[{color:'b1',fn:t=>.84*wave(24,t-0.007)},{color:'b2',fn:t=>.72*wave(24+selected.peak/6000,t),n:380}],
-      legend:[['b1','Опора f₀'],['b2','Отражённый f₁'],[null,'ВЧ и сдвиг масштабированы']]},
+    {id:'rf',title:rf[0],...timeAxes,x:[0,.4],xt:xTicksRF,
+      series:rf[1],legend:[...rf[2],[null,rf[1][0]===sent && rf[1].length===1?'ВЧ показана условно':'ВЧ и сдвиг масштабированы']]},
     {id:'mix',title:'После смесителя · разностная частота',...timeAxes,
       series:[{color:'ink',fn:t=>moving ? .66*wave(peak,t)+.18*wave(peak*1.14,t,.7)+.12*wave(peak*.83,t,1.4) : 0}],
       legend:[[null,'Выбранный луч · |Fд| = '+number(peak)+' кГц']]},
@@ -175,6 +184,7 @@ function selectedNode() {
   return activeBlock && $('blocks').querySelector('[data-block="'+activeBlock+'"]');
 }
 
+const focusPlots = setupPlotFocus($('charts'));
 function highlight() {
   const [related,note] = blockNotes[activeBlock] ?? [[], 'Выберите блок, чтобы увидеть его назначение и связанные графики.'];
   $('block-note').textContent = note;
@@ -189,6 +199,8 @@ function highlight() {
   for (const chart of current) chart.dataset.active = related.includes(chart.dataset.plot);
   const ordered = current.toSorted((a,b)=>Number(b.dataset.active==='true')-Number(a.dataset.active==='true') || Number(a.dataset.index)-Number(b.dataset.index));
   if (ordered.some((item,i)=>item!==current[i])) row.append(...ordered);
+  paintPaths();
+  focusPlots(activeBlock);
 }
 
 function render() {
@@ -245,7 +257,7 @@ $('blocks').addEventListener('click',event=>{
   const block = event.target.closest('[data-block]');
   if (!block) return;
   activeBlock = activeBlock===block.dataset.block ? null : block.dataset.block;
-  highlight();
+  render();
 });
 $('blocks').addEventListener('keydown',event=>{
   const block = event.target.closest('[data-block]');
@@ -258,7 +270,7 @@ $('back-to-block').addEventListener('click',()=>goTo(selectedNode()));
 $('clear-focus').addEventListener('click',()=>{
   const block = selectedNode();
   activeBlock = null;
-  highlight();
+  render();
   goTo(block);
 });
 render();

@@ -1,4 +1,4 @@
-:root{--ink:#172a38;--muted:#526272;--border:#d9e1e8;--soft:#f5f8fa;--blue:#1b5b88;--rust:#9d471e;--green:#256a57;--violet:#674989}
+:root{--ink:#303d4d;--muted:#526477;--border:#dbe3eb;--soft:#f5f8fa;--blue:#496f94;--rust:#a56536;--green:#327568;--violet:#756291}
 [hidden]{display:none!important}
 main{color:var(--ink)}button,select{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--blue);text-underline-offset:3px}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}

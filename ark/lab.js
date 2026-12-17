@@ -1,7 +1,7 @@
 'use strict';
 const rad=Math.PI/180, wrap=x=>((x+180)%360+360)%360-180, bearing=x=>(x%360+360)%360;
 const fmt=x=>Number(x.toFixed(1)).toString().replace('.',','), deg=x=>fmt(x)+'°';
-const blue='#2563eb',orange='#ea580c',teal='#0d9488';
+const blue='#496f94',orange='#a56536',teal='#397e77';
 const labels=['Поле ПРС','U₁ · после сдвига','U₂ · опора','U₃ · модуляция','U₄ · несущая','U₅ · сумма','U₆ · управление','Огибающая','ЭДС рамки','После УсР','Питание','Позывной АР','Звук','θ, °','Скорость, °/с','Момент, отн. ед.','Стрелка, °'];
 const cards={
  rotor:[[0],[8],'','Эквивалентная рамка преобразует поле ПРС в ЭДС.'],
@@ -89,7 +89,7 @@ function selectBlock(id,channel=null){
  plots=[];
  function chart(group,container){
   const box=document.createElement('div');box.className='chart';
-  const colors=group.map(n=>inputs.includes(n)?(inputs.indexOf(n)===1?'#16408c':blue):orange);
+  const colors=group.map(n=>inputs.includes(n)?(inputs.indexOf(n)===1?'#334c69':blue):orange);
   box.innerHTML=group.map((n,i)=>'<b style="color:'+colors[i]+'">'+(inputs.includes(n)?'Вход · ':'Выход · ')+labels[n]+'</b>').join(' / ')+'<canvas></canvas>';
   $(container).append(box);plots.push({canvas:box.lastChild,group,colors});
  }
@@ -161,6 +161,7 @@ all('.node').forEach(n=>{
  const id=n.dataset.block;
  n.insertAdjacentHTML('afterbegin','<title>'+title(id)+'</title>');
  n.onmouseenter=()=>highlight(id);n.onmouseleave=()=>highlight(activeBlock);
+ n.onfocus=()=>highlight(id);n.onblur=()=>highlight(activeBlock);
 });
 let labelIndex=0;
 all('.edge').forEach((edge,i)=>{

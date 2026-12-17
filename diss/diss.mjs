@@ -197,9 +197,25 @@ function highlight() {
   focusPlots(activeBlock);
 }
 
+function updateMeter(result) {
+  const visible = activeBlock==='output';
+  $('diss-meter').hidden = !visible;
+  $('signals').classList.toggle('meter-on',visible);
+  if (!visible) return;
+  const speed = String(Math.round(result.speed)).padStart(3,'0');
+  for(let i=0;i<3;i++) $('speed-wheel-'+i).textContent = speed[i];
+  const needle = $('drift-needle');
+  needle.style.visibility = result.drift===null ? 'hidden' : 'visible';
+  needle.style.transform = 'rotate('+4*(result.drift ?? 0)+'deg)';
+  const label = number(result.speed)+' км/ч · '+(result.drift===null ? 'Снос не определён' : 'Снос '+signed(result.drift)+'°');
+  $('meter-value').textContent = label;
+  $('drift-dial').setAttribute('aria-label',label);
+}
+
 function render() {
   syncControls();
   const result = simulate(state);
+  updateMeter(result);
   const selected = result.readings.find(r=>r.id===activeBeam) ?? result.readings[0];
   activeBeam = selected.id;
   geometry(result.readings);
@@ -248,6 +264,7 @@ $('blocks').addEventListener('click',event=>{
   if (!block) return;
   activeBlock = activeBlock===block.dataset.block ? null : block.dataset.block;
   render();
+  if (activeBlock==='output') $('diss-meter').scrollIntoView({block:'nearest'});
 });
 $('blocks').addEventListener('keydown',event=>{
   const block = event.target.closest('[data-block]');

@@ -24,7 +24,7 @@ const markers = [
 const navDetails = {
   tune:[[],'На пульте выбирают частоту КРМ. Бортовая аппаратура настраивает ГРМ на сопряжённую частоту.'],
   receiver:[['rf','audio'],'Детектор снимает огибающую несущей. После удаления постоянной составляющей остаётся смесь 90 и 150 Гц.'],
-  ident:[[],'Телефонный канал выделяет позывной курсового маяка. Учебный пример I-ABC передаётся азбукой Морзе тоном 1020 Гц.'],
+  ident:[[],'Телефонный канал выделяет позывной курсового маяка. Учебный пример IPL передаётся азбукой Морзе тоном 1020 Гц.'],
   gain:[['audio'],'Усилитель основного канала передаёт смесь 90 и 150 Гц на два фильтра.'],
   'gain-check':[['audio'],'Усилитель контрольного канала передаёт ту же смесь 90 и 150 Гц в параллельный тракт.'],
   tone90:[['audio','tones'],'Фильтр выделяет тон 90 Гц. Он сильнее слева от линии курса и выше глиссады.'],
@@ -349,12 +349,48 @@ for (const button of query('[data-marker]')) button.addEventListener('click',()=
   $('range').value = button.dataset.marker;
   render();
 });
+const identUnit = .12;
+const pulses = [];
+let ticks = 0;
+const pos = n => 64 + n*22;
+let graphic = '<path d="M56 59H730 M56 108H730" stroke="#dbe3eb"/><g fill="#526477" font-size="13"><text x="6" y="64">Тон</text><text x="6" y="112">Пауза</text></g>';
+for(const [letter,code] of [['I','..'],['P','.--.'],['L','.-..']]){
+  const start = ticks;
+  for(const symbol of code){
+    const len = symbol==='.' ? 1 : 3;
+    pulses.push([ticks,ticks+len]);
+    ticks += len+1;
+  }
+  ticks--;
+  const mid = pos((start+ticks)/2);
+  graphic += '<text x="'+mid+'" y="19" text-anchor="middle" fill="#303d4d" font-size="18" font-weight="650">'+letter+'</text>';
+  ticks += 3;
+}
+ticks -= 3;
+let identPath = 'M56 108';
+for(const [a,b] of pulses){
+  graphic += '<rect x="'+pos(a)+'" y="59" width="'+(b-a)*22+'" height="49" fill="#e7eff6"/>'+
+    '<text x="'+pos((a+b)/2)+'" y="47" text-anchor="middle" font-size="22" font-weight="bold" fill="#496f94">'+(b-a===1?'·':'−')+'</text>';
+  identPath += 'H'+pos(a)+'V59H'+pos(b)+'V108';
+}
+for(const n of [0,5,10,15,20,25,ticks]){
+  const x = pos(n);
+  graphic += '<path d="M'+x+' 54V114" stroke="#b8c6d3" stroke-dasharray="3 4"/><text x="'+x+'" y="134" font-size="13" text-anchor="middle" fill="#526477">'+(n*identUnit).toFixed(1).replace('.',',')+' с</text>';
+}
+$('ident-chart').innerHTML = graphic+'<path d="'+identPath+'h8" stroke="#496f94" stroke-width="2.4" fill="none"/><path id="ident-playhead" d="M0 26V114" stroke="#a56536" stroke-width="2.5" visibility="hidden"/>';
+const playhead = $('ident-playhead');
+let identFrame;
+function resetCursor(){
+  cancelAnimationFrame(identFrame);
+  playhead.setAttribute('visibility','hidden');
+}
 let identContext, identTone;
 let identRequest = 0;
 const playIdent = $('ident-play');
 function stopIdent(){
   if (!identTone && !playIdent.disabled) return;
   identRequest++;
+  resetCursor();
   if (identTone) {
     identTone.onended = null;
     identTone.stop();
@@ -362,7 +398,7 @@ function stopIdent(){
     identTone = null;
   }
   playIdent.disabled = false;
-  playIdent.textContent = '▶ Слушать «I-ABC»';
+  playIdent.textContent = '▶ Слушать «IPL»';
 }
 playIdent.onclick = async () => {
   if (identTone) return stopIdent();
@@ -377,26 +413,29 @@ playIdent.onclick = async () => {
     osc.frequency.value = 1020;
     osc.connect(gain).connect(ac.destination);
     gain.gain.value = 0;
-    const unit = .12;
-    let at = ac.currentTime + .03;
-    for (const letter of ['..','.-','-...','-.-.']) {
-      for (const symbol of letter) {
-        const end = at + (symbol==='.' ? unit : 3*unit);
-        gain.gain.setValueAtTime(0,at);
-        gain.gain.linearRampToValueAtTime(.08,at+.005);
-        gain.gain.setValueAtTime(.08,end-.005);
-        gain.gain.linearRampToValueAtTime(0,end);
-        at = end + unit;
-      }
-      at += 2*unit;
+    const start = ac.currentTime + .03;
+    for(const [a,b] of pulses){
+      const at = start + a*identUnit, end = start + b*identUnit;
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(.08,at+.005);
+      gain.gain.setValueAtTime(.08,end-.005);
+      gain.gain.linearRampToValueAtTime(0,end);
     }
-    osc.start();
-    osc.stop(at-3*unit+.01);
+    osc.start(start);
+    osc.stop(start + ticks*identUnit + .01);
     identTone = osc;
+    function follow(){
+      const n = Math.min(ticks,Math.max(0,(ac.currentTime-start)/identUnit));
+      playhead.setAttribute('transform','translate('+pos(n)+' 0)');
+      identFrame = requestAnimationFrame(follow);
+    }
+    follow();
+    playhead.setAttribute('visibility','visible');
     osc.onended = () => {
+      resetCursor();
       osc.disconnect();
       identTone = null;
-      playIdent.textContent = '▶ Слушать «I-ABC»';
+      playIdent.textContent = '▶ Слушать «IPL»';
     };
     playIdent.disabled = false;
     playIdent.textContent = '■ Остановить';

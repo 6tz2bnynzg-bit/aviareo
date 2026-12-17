@@ -6,7 +6,7 @@
 <title>ILS — система инструментальной посадки</title>
 <link rel="stylesheet" href="../site.css?v=65">
 <link rel="stylesheet" href="./ils.css">
-<script type="module" src="./ils.mjs?v=80"></script>
+<script type="module" src="./ils.mjs?v=81"></script>
 <link rel="stylesheet" href="../theme.css?v=71">
 <link rel="stylesheet" href="./nav.css?v=76">
 </head>
@@ -95,8 +95,14 @@
         <p id="block-note" class="small" aria-live="polite"></p>
       </div>
       <div id="ident-panel" hidden style="margin:8px 0">
-        <button id="ident-play" type="button" class="plain">▶ Слушать «I-ABC»</button>
-        <span style="display:inline-block;margin:6px 10px;font:600 15px system-ui;color:var(--blue);word-spacing:8px" aria-label="Код Морзе">I ··　 A ·−　 B −···　 C −·−·</span>
+        <button id="ident-play" type="button" class="plain">▶ Слушать «IPL»</button>
+        <span class="small">Точка — 0,12 с · Тире — 0,36 с</span>
+        <figure class="chart" style="margin:10px 0;padding:10px">
+          <figcaption>Огибающая позывного IPL · тон 1020 Гц</figcaption>
+          <div style="overflow-x:auto">
+            <svg id="ident-chart" viewBox="0 0 760 145" style="min-width:540px;width:100%;display:block" role="img" aria-label="I — две точки. P — точка, два тире, точка. L — точка, тире, две точки."></svg>
+          </div>
+        </figure>
         <span id="ident-status" class="small" role="status"></span>
       </div>
       <section id="nav-tuner" hidden aria-label="Настройка частоты ILS">

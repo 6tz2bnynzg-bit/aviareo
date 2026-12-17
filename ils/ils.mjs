@@ -70,7 +70,6 @@ function highlight() {
   $('block-note').textContent = note;
   $('nav-tuner').hidden = selected !== 'tune';
   document.querySelector('.signals').hidden = selected === 'tune';
-  $('go-to-plots').hidden = related.length === 0;
   for (const element of query('[data-block]')) element.setAttribute('aria-pressed', element.dataset.block === selected);
   const charts = $('charts');
   const current = [...charts.children];
@@ -304,14 +303,9 @@ function selectBlock(event) {
 }
 $('blocks').addEventListener('click',selectBlock);
 $('blocks').addEventListener('keydown',selectBlock);
-function goTo(element) {
-  element?.focus({preventScroll:true});
-  element?.scrollIntoView({block:'start'});
-}
 
 const dialog = $('scheme-dialog');
 let zoom = 100;
-let destination = null;
 
 function changeZoom(scale) {
   zoom = clamp(scale,100,250);
@@ -336,20 +330,9 @@ $('zoom-out').addEventListener('click',()=>changeZoom(zoom-25));
 $('zoom-reset').addEventListener('click',()=>changeZoom(100));
 dialog.addEventListener('close',()=>{
   $('scheme-slot').append($('scheme-content'));
-  if (destination) {
-    goTo(destination);
-    destination = null;
-  } else {
-    $('expand-scheme').focus({preventScroll:true});
-  }
+  $('expand-scheme').focus({preventScroll:true});
 });
 
-$('go-to-plots').addEventListener('click',()=>{
-  if (dialog.open) {
-    destination = $('signal-plots');
-    dialog.close();
-  } else goTo($('signal-plots'));
-});
 for (const id of ['loc','gs','range']) $(id).addEventListener('input',render);
 $('plot-slider').addEventListener('input',event=>{
   activeSlider().value = event.target.value;

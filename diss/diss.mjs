@@ -188,7 +188,6 @@ function highlight() {
   $('block-note').textContent = note;
   for (const node of query('[data-block]')) node.setAttribute('aria-pressed',node.dataset.block===activeBlock);
   for (const line of query('[data-for]')) line.classList.toggle('is-active',line.dataset.for.split(' ').includes(activeBlock));
-  $('show-related').hidden = !activeBlock;
   const row = $('charts');
   const current = [...row.children];
   for (const chart of current) chart.dataset.active = related.includes(chart.dataset.plot);
@@ -224,10 +223,6 @@ function render() {
   highlight();
 }
 
-function goTo(element) {
-  element?.focus({preventScroll:true});
-  element?.scrollIntoView({block:'start'});
-}
 
 for (const id of ['primary-controls','plot-controls']) {
   $(id).innerHTML = controls();
@@ -260,5 +255,4 @@ $('blocks').addEventListener('keydown',event=>{
   event.preventDefault();
   block.dispatchEvent(new Event('click',{bubbles:true}));
 });
-$('show-related').addEventListener('click',()=>goTo($('signals')));
 render();

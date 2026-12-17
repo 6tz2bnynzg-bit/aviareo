@@ -6,7 +6,7 @@
 <title>ILS — система инструментальной посадки</title>
 <link rel="stylesheet" href="../site.css?v=65">
 <link rel="stylesheet" href="./ils.css">
-<script type="module" src="./ils.mjs?v=76"></script>
+<script type="module" src="./ils.mjs?v=77"></script>
 <link rel="stylesheet" href="../theme.css?v=71">
 <link rel="stylesheet" href="./nav.css?v=76">
 </head>
@@ -125,14 +125,7 @@
     </div>
   </div>
 </section>
-<section class="signals" aria-labelledby="plots-title">
-  <div class="section-head">
-    <h2 id="plots-title" tabindex="-1">Подробные графики сигналов</h2>
-    <button type="button" id="clear-focus" class="plain" hidden>Снять выделение</button>
-  </div>
-  <div id="linked-info" class="linked-info" hidden>
-    <p id="linked-label"></p><button type="button" class="plain" id="return-to-block">К выбранному блоку</button>
-  </div>
+<section class="signals" id="signal-plots" tabindex="-1" aria-label="Графики сигналов">
   <div class="plot-controls">
     <label class="slider" id="plot-slider-label" for="plot-slider">
       <span id="plot-slider-name">От оси ВПП</span>

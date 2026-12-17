@@ -61,9 +61,7 @@ function drawBlocks() {
   highlight();
 }
 
-function selectedBlock() {
-  return selected ? $('blocks').querySelector('[data-block="'+selected+'"]') : null;
-}
+
 
 const focusPlots = setupPlotFocus($('charts'));
 function highlight() {
@@ -73,9 +71,6 @@ function highlight() {
   $('nav-tuner').hidden = selected !== 'tune';
   document.querySelector('.signals').hidden = selected === 'tune';
   $('go-to-plots').hidden = related.length === 0;
-  $('clear-focus').hidden = !block;
-  $('linked-info').hidden = related.length === 0;
-  $('linked-label').textContent = related.length ? 'Графики блока «' + selectedBlock().getAttribute('aria-label') + '»' : '';
   for (const element of query('[data-block]')) element.setAttribute('aria-pressed', element.dataset.block === selected);
   const charts = $('charts');
   const current = [...charts.children];
@@ -273,7 +268,6 @@ function activate(channel) {
   if (channel !== mode) {
     selectedByChannel.set(mode, selected);
     mode = channel;
-    returnToDialog = false;
     selected = selectedByChannel.get(channel) ?? null;
   }
   const isMarker = channel === 'mkr';
@@ -305,8 +299,6 @@ function selectBlock(event) {
     event.preventDefault();
   }
   selected = selected === button.dataset.block ? null : button.dataset.block;
-  returnToDialog = dialog.open;
-  returnZoom = zoom;
   highlight();
   if (selected === "tune") $("nav-tuner").scrollIntoView({block:"nearest"});
 }
@@ -319,8 +311,6 @@ function goTo(element) {
 
 const dialog = $('scheme-dialog');
 let zoom = 100;
-let returnToDialog = false;
-let returnZoom = 100;
 let destination = null;
 
 function changeZoom(scale) {
@@ -355,23 +345,10 @@ dialog.addEventListener('close',()=>{
 });
 
 $('go-to-plots').addEventListener('click',()=>{
-  returnToDialog = dialog.open;
-  returnZoom = zoom;
-  if (returnToDialog) {
-    destination = $('plots-title');
+  if (dialog.open) {
+    destination = $('signal-plots');
     dialog.close();
-  } else goTo($('plots-title'));
-});
-$('return-to-block').addEventListener('click',()=>{
-  if (returnToDialog) openScheme(returnZoom);
-  goTo(selectedBlock());
-});
-$('clear-focus').addEventListener('click',()=>{
-  const block = selectedBlock();
-  selected = null;
-  highlight();
-  if (returnToDialog) openScheme(returnZoom);
-  goTo(block);
+  } else goTo($('signal-plots'));
 });
 for (const id of ['loc','gs','range']) $(id).addEventListener('input',render);
 $('plot-slider').addEventListener('input',event=>{

@@ -180,9 +180,7 @@ function plotData(readings,selected) {
   ];
 }
 
-function selectedNode() {
-  return activeBlock && $('blocks').querySelector('[data-block="'+activeBlock+'"]');
-}
+
 
 const focusPlots = setupPlotFocus($('charts'));
 function highlight() {
@@ -191,9 +189,6 @@ function highlight() {
   for (const node of query('[data-block]')) node.setAttribute('aria-pressed',node.dataset.block===activeBlock);
   for (const line of query('[data-for]')) line.classList.toggle('is-active',line.dataset.for.split(' ').includes(activeBlock));
   $('show-related').hidden = !activeBlock;
-  $('clear-focus').hidden = !activeBlock;
-  $('linked').hidden = !activeBlock;
-  $('linked-label').textContent = activeBlock ? 'Графики блока «'+selectedNode().getAttribute('aria-label')+'»' : '';
   const row = $('charts');
   const current = [...row.children];
   for (const chart of current) chart.dataset.active = related.includes(chart.dataset.plot);
@@ -265,12 +260,5 @@ $('blocks').addEventListener('keydown',event=>{
   event.preventDefault();
   block.dispatchEvent(new Event('click',{bubbles:true}));
 });
-$('show-related').addEventListener('click',()=>goTo($('plots-title')));
-$('back-to-block').addEventListener('click',()=>goTo(selectedNode()));
-$('clear-focus').addEventListener('click',()=>{
-  const block = selectedNode();
-  activeBlock = null;
-  render();
-  goTo(block);
-});
+$('show-related').addEventListener('click',()=>goTo($('signals')));
 render();

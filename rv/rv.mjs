@@ -107,6 +107,56 @@ function drawSchematic() {
   for (const button of query('[data-mode]')) button.setAttribute('aria-pressed',button.dataset.mode===mode);
 }
 
+
+// Piecewise scale traced from the UV-5M dial, clockwise from vertical.
+function uvAngle(m) {
+  return m <= 100 ? m * 1.5 : 150 + (Math.min(m,750)-100)*.24;
+}
+
+function renderUV5M(m, plot) {
+  const box = $('block-output');
+  if (!box.querySelector('#uv5m')) {
+    let ticks = '';
+    for (let h=0; h<=750; h+= h<20 ? 2 : h<40 ? 5 : h<100 ? 10 : 50) {
+      const a = uvAngle(h);
+      const labelled = h<=100 ? h%20===0 : h%200===100;
+      const major = labelled || h>=100 && h%100===0;
+      ticks += `<g transform="rotate(${a})">
+        <path d="M0 -137v${major?26:15}" stroke="#f8f6e9" stroke-width="${major?3:1.6}"/>
+        ${labelled? `<text transform="translate(0 -94) rotate(${-a})" y="7">${h}</text>`:''}</g>`;
+    }
+    const screws = [[-128,-126],[128,-126],[-90,156],[90,156]].map(([x,y])=>
+      `<g transform="translate(${x} ${y})"><circle r="10" fill="url(#uvMetal)"/><circle r="7" fill="#141518"/><path d="M-5 3L5 -3" stroke="#626569" stroke-width="2"/></g>`).join('');
+    box.innerHTML = `<svg id="uv5m" role="img" viewBox="-180 -175 360 355" style="display:block;width:100%;max-width:340px;height:auto;margin:auto">
+      <defs>
+        <linearGradient id="uvMetal" x2=".7" y2="1"><stop stop-color="#aaaeb2"/><stop offset=".23" stop-color="#484b50"/><stop offset=".58" stop-color="#111217"/><stop offset="1" stop-color="#77797b"/></linearGradient>
+        <radialGradient id="uvDial"><stop stop-color="#303137"/><stop offset=".87" stop-color="#1b1c20"/><stop offset="1" stop-color="#090a0d"/></radialGradient>
+        <radialGradient id="uvLight" cx=".35" cy=".32" r=".7"><stop stop-color="#fffad2"/><stop offset=".6" stop-color="#ffce39"/><stop offset="1" stop-color="#cc7100"/></radialGradient>
+      </defs>
+      <path d="M-96 -161H96Q116 -161 130 -142L164 -98Q169 -91 169 -74V141Q169 171 139 171H-139Q-169 171 -169 141V-74Q-169 -91 -164 -98L-130 -142Q-116 -161 -96 -161Z" fill="#34363b" stroke="#16171a" stroke-width="4"/>
+      <circle r="166" fill="url(#uvMetal)" stroke="#25262a" stroke-width="3"/>
+      <circle r="154" fill="#303136" stroke="#101115" stroke-width="4"/>
+      <circle r="141" fill="url(#uvDial)" stroke="#58595a" stroke-width="2"/>
+      <path d="M-116 -78A140 140 0 0 1 -11 -139L-8 -104A104 104 0 0 0 -86 -58Z" fill="#08090b"/>
+      <g fill="#f8f6e9" text-anchor="middle" font-family="Arial,sans-serif" font-size="21">${ticks}
+        <text y="67" font-size="16" letter-spacing="2">МЕТРЫ</text>
+      </g>
+      <path d="M36 -101L54 -93L68 -117" fill="none" stroke="#f8f6e9" stroke-width="3"/>
+      <path d="M138 -13L121 0L138 13Z" stroke="#ffda75" stroke-width="3" fill="none"/>
+      <rect x="-24" y="-75" width="48" height="24" rx="3" fill="#48494b" stroke="#111216" stroke-width="3"/>
+      <g id="uvNeedle" style="transition:transform 100ms linear"><path d="M-6 10L-4 -99L0 -137L4 -99L6 10Z" fill="#fffdf0" stroke="#131416"/></g>
+      <circle r="31" fill="#090a0c"/><circle r="27" fill="#141519"/>
+      ${screws}
+      <g transform="translate(-130 135)"><circle r="26" fill="url(#uvMetal)"/><circle r="19" fill="#191a1d" stroke="#55565a" stroke-width="4" stroke-dasharray="2 2"/><circle r="13" fill="#36373a"/></g>
+      <g transform="translate(131 135)"><circle r="27" fill="url(#uvMetal)" stroke="#17181a" stroke-width="4" stroke-dasharray="3 2"/><circle id="uvLamp" r="19" stroke="#141414" stroke-width="3"/></g>
+    </svg><details><summary>График показаний</summary><div></div></details>`;
+  }
+  $('uv5m').setAttribute('aria-label','УВ-5М, '+n(m)+' м, заданная высота 60 м');
+  $('uvNeedle').style.transform = 'rotate('+uvAngle(m)+'deg)';
+  $('uvLamp').setAttribute('fill',m<=60?'url(#uvLight)':'#756341');
+  box.querySelector('details div').innerHTML = plot;
+}
+
 function showSelection() {
   const id = selected[mode];
   const entry = blocks[mode][id];
@@ -128,12 +178,14 @@ function showSelection() {
   $('block-sweep-tools').hidden = !entry.input.includes('sweeps');
   for (const side of ['input','output']) {
     $(side+'-plots').hidden = entry[side].length === 0;
-    $('block-'+side).innerHTML = ($('extra-plots').checked ? entry[side] : entry[side].slice(0,1)).map(key=>{
+    const markup = ($('extra-plots').checked ? entry[side] : entry[side].slice(0,1)).map(key=>{
       const plot = id==='rf' && key==='modulation'
         ? modulationInput(observe(height,mode))
         : series.find(item=>item.id===key);
       return drawGraph(plot,side);
     }).join('');
+    if (id==='indicator' && side==='output') renderUV5M(observe(height,mode).measuredHeight,markup);
+    else $('block-'+side).innerHTML = markup;
   }
   paintSweep();
 }

@@ -26,7 +26,7 @@ svg{display:block;width:100%;height:auto}
 @media(max-width:620px){.scheme{min-width:590px}section+section{margin-top:15px}}
 @media print{.scheme{min-width:0}.scheme-wrap{overflow:visible}.figure-wrap{max-width:17cm}}
 </style>
-<link rel="stylesheet" href="lab.css?v=55"><link rel="stylesheet" href="../theme.css?v=71">
+<link rel="stylesheet" href="lab.css?v=55"><link rel="stylesheet" href="../theme.css?v=83">
 </head>
 <body>
 <div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/" aria-current="page">АРК</a><a href="../ils/">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
@@ -123,7 +123,7 @@ const wires = [
 ];
 
 function setupScheme() {
-  $('scheme').innerHTML = '<defs><marker id="wirehead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#525252"/></marker><marker id="hothead" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#171717"/></marker></defs>'
+  $('scheme').innerHTML = '<defs><marker id="wirehead" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#525252"/></marker><marker id="hothead" viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#171717"/></marker></defs>'
     + wires.map(([from,to,path,label,x,y,mechanic]) =>
       '<path class="edge' + (mechanic ? ' mechanic' : '') + '" data-from="' + from + '" data-to="' + to + '" d="' + path + '"/>'
       + (label ? '<text class="wiretext" x="' + x + '" y="' + y + '" text-anchor="middle">' + label + '</text>' : '')

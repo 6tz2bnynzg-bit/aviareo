@@ -83,3 +83,46 @@ main .intro{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 @media(prefers-reduced-motion:reduce){
   :is(main,dialog) svg :is(rect,path,circle){transition:none}
 }
+
+/* Diagram coordinates differ. Keep labels near 14px at desktop scale. */
+main :is(.scheme-wrap,.scheme-scroll,.diagram-wrap){
+  padding:8px;margin:10px 0;background:white;border:1px solid var(--border);
+  border-radius:var(--radius);overflow:auto
+}
+
+main svg#scheme{display:block;width:100%;max-width:950px;min-width:805px;margin:auto}
+main svg#blocks{max-width:840px;min-width:760px;margin:auto}
+main #scheme-svg svg{max-width:760px;min-width:690px}
+main .diagram-loc{min-width:695px;max-width:720px}
+main .diagram-gs{min-width:840px;max-width:910px}
+main .diagram-mkr{min-width:597px;max-width:620px}
+:is(main,dialog) .diagram-loc{font-size:13px}
+:is(main,dialog) .diagram-gs{font-size:16px}
+:is(main,dialog) .diagram-mkr{font-size:14px}
+:is(main,dialog) .diagram-target text,
+main #scheme-svg .node text,main svg#scheme .node text,main svg#blocks .scheme-node text{
+  font-family:var(--ui-font);font-weight:550;letter-spacing:-.02em;fill:var(--ink)
+}
+main #scheme-svg .node text,main svg#scheme .node text,main svg#blocks .scheme-node text,
+:is(main,dialog) .diagram-loc .diagram-target text{font-size:14px}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target) rect{rx:4px;vector-effect:non-scaling-stroke}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target):is(:hover,:focus-visible,[aria-pressed=true],.selected) rect{
+  fill:var(--selection);stroke:var(--blue);stroke-width:2.2
+}
+:is(main,dialog) :is(.node,.scheme-node,.diagram-target):focus-visible rect{stroke-dasharray:4 2}
+:is(main,dialog) :is(.edge,.wire,path[data-for],.s-wire){vector-effect:non-scaling-stroke}
+:is(main,dialog) svg :is(.edge,path[data-for]:not([data-signal]):not(.is-active)){
+  stroke:var(--line);stroke-width:1.55
+}
+:is(main,dialog) svg :is(#wirehead,#hothead,#wire-arrow,#diagram-arrow,#diss-wire) path{fill:var(--line)}
+@supports (fill:context-stroke){
+  :is(main,dialog) svg :is(#wirehead,#hothead,#wire-arrow,#diagram-arrow,#diss-wire) path{fill:context-stroke}
+}
+main :is(#scheme-title,#block-title,#name){font:var(--section);color:var(--ink);letter-spacing:-.025em}
+main :is(#purpose,#block-note,#block-description){
+  color:var(--muted);font:400 14px/1.5 var(--ui-font);margin:8px 0
+}
+main :is(#input-title,#output-title){font:var(--subhead);margin:8px 0}
+@media print{
+  main :is(svg#scheme,svg#blocks,#scheme-svg svg,.diagram){min-width:0}
+}

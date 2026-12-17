@@ -1,7 +1,7 @@
 import {signalPaths} from '../signal-paths.mjs';
 import {setupPlotFocus} from '../plot-focus.mjs';
 import {approachViews} from './views.mjs';
-import {schematic} from './schematics.mjs?v=71';
+import {schematic} from './schematics.mjs?v=83';
 
 const $ = id => document.getElementById(id);
 const paintPaths = signalPaths($('blocks'));
@@ -55,7 +55,7 @@ function depths(kind, angle) {
 }
 
 function drawBlocks() {
-  $('scheme-title').textContent = 'Структурная схема · ' + modes[mode].short.replace(/ ·.*/, '');
+  $('scheme-title').textContent = 'Структурная схема';
   $('blocks').innerHTML = schematic(mode);
   $('scheme-source').href = 'lecture.pdf#page=' + modes[mode].page;
   highlight();
@@ -319,7 +319,7 @@ function changeZoom(scale) {
 }
 
 function openScheme(scale = 100) {
-  $('expanded-title').textContent = $('scheme-title').textContent;
+  $('expanded-title').textContent = 'Структурная схема · ' + modes[mode].short.split(' · ')[0];
   $('dialog-scheme').append($('scheme-content'));
   changeZoom(scale);
   dialog.showModal();

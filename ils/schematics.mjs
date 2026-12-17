@@ -1,4 +1,4 @@
-const defs = '<defs><marker id="diagram-arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="12" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4 0 8Z" fill="#222"/></marker></defs>';
+const defs = '<defs><marker id="diagram-arrow" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 4 0 8Z" fill="#222"/></marker></defs>';
 
 const path = (d, arrow = false, route = '') => '<path '+(route?'data-for="'+route+'" ':'')+'class="diagram-wire'+(arrow ? ' diagram-arrow' : '')+'" d="'+d+'"/>';
 const frame = (d, dash = 'dot') => '<path class="diagram-frame '+dash+'" d="'+d+'"/>';
@@ -11,7 +11,8 @@ function target(id, label, content) {
 
 function box(id,label,x,y,w,h,lines) {
   const shape = '<rect class="diagram-box" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
-  const content = lines.map(([tx,ty,value])=>text(tx,ty,value,'middle')).join('');
+  const spacing = h >= 58 ? 19 : 16;
+  const content = lines.map(([, ,value],i)=>text(x+w/2,y+h/2+5+(i-(lines.length-1)/2)*spacing,value,'middle')).join('');
   return target(id,label,shape+content);
 }
 

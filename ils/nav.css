@@ -1,0 +1,21 @@
+#nav-tuner{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:10px 0;padding:14px;background:var(--soft);border-radius:10px}
+#nav-tuner[hidden]{display:none}
+.nav-unit{flex:1 1 370px;min-width:0;background:linear-gradient(155deg,#37414b,#171e26);border:1px solid #141a21;box-shadow:inset 0 1px #ffffff42,0 3px 6px #14233420;border-radius:12px;display:grid;grid-template-columns:88px 1fr;align-items:center;gap:12px;padding:16px;color:#edf4fa;font:600 13px system-ui}
+.nav-dial{grid-row:span 2;text-align:center;letter-spacing:2px}
+.nav-rings{position:relative;width:84px;height:84px;margin:6px auto 0}
+#nav-tuner button{touch-action:manipulation;cursor:pointer;background:linear-gradient(#424d59,#222932);border:1px solid #10151b;box-shadow:inset 0 1px #ffffff55,0 2px 3px #0007;color:white;font:600 18px system-ui;border-radius:6px;padding:0;width:32px;height:32px}
+#nav-tuner button:focus-visible{outline:2px solid #63edff;outline-offset:2px}
+#nav-tuner .nav-rings button{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none;cursor:ns-resize;background:radial-gradient(circle,#343d45 53%,transparent 55%),repeating-conic-gradient(#10161b 0deg 4deg,#48515a 5deg 9deg);box-shadow:0 3px 6px #000a,inset 0 0 0 2px #11181e}
+#nav-tuner #nav-khz{inset:22%;width:56%;height:56%;background:radial-gradient(circle at 38% 30%,#555f68,#20262c 62%,#111820 65%,#48515a)}
+.nav-rings button:before{content:"";position:absolute;top:7%;left:47%;width:6%;height:15%;background:#fafafa;border-radius:2px}
+#nav-tuner button:hover{border-color:#6fe5ff;color:#6fe5ff}
+.nav-screen,.nav-steps,.nav-steps>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.nav-screen{background:#050a0e;text-align:center;border:2px solid #10151b;border-radius:6px;padding:9px;box-shadow:0 1px #ffffff30;color:#85fa77}
+.nav-screen small{display:block;color:#bbc8d0;letter-spacing:1px;font-size:11px}
+.nav-screen output{font:600 clamp(17px,2vw,25px) ui-monospace,monospace}
+#nav-stby,#nav-tuner #nav-swap{color:#55eaff}
+.nav-steps>div{font-size:12px;gap:5px}
+.nav-guide{flex:1 1 300px}
+.nav-guide p{font-size:14px;line-height:1.45;margin:6px 0}
+#nav-pair{color:#365d80;font-weight:650;font-variant-numeric:tabular-nums}
+@media(max-width:540px){#nav-tuner{padding:6px}.nav-unit{grid-template-columns:1fr;padding:10px}.nav-dial{grid-row:2}.nav-screen,.nav-steps{justify-content:space-evenly}}

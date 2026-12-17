@@ -70,6 +70,8 @@ function highlight() {
   const block = mode === 'mkr' ? markerDetails[selected] : navDetails[selected] ?? navDetails[selected?.replace(/-check$/, '')];
   const [related,note] = block ?? [[], 'Выберите блок, чтобы увидеть его назначение и связанные графики.'];
   $('block-note').textContent = note;
+  $('nav-tuner').hidden = selected !== 'tune';
+  document.querySelector('.signals').hidden = selected === 'tune';
   $('go-to-plots').hidden = related.length === 0;
   $('clear-focus').hidden = !block;
   $('linked-info').hidden = related.length === 0;
@@ -306,6 +308,7 @@ function selectBlock(event) {
   returnToDialog = dialog.open;
   returnZoom = zoom;
   highlight();
+  if (selected === "tune") $("nav-tuner").scrollIntoView({block:"nearest"});
 }
 $('blocks').addEventListener('click',selectBlock);
 $('blocks').addEventListener('keydown',selectBlock);
@@ -384,3 +387,52 @@ for (const button of query('[data-marker]')) button.addEventListener('click',()=
   render();
 });
 activate('loc');
+
+// FAA AIM, Frequency Pairs Allocated for ILS. Values in hundredths of MHz.
+const glide = [33470,33455,33410,33395,32990,32975,33050,33035,32930,32915,
+ 33140,33125,33200,33185,33260,33245,33320,33305,33380,33365,
+ 33440,33425,33500,33485,32960,32945,33020,33005,33080,33065,
+ 33170,33155,33230,33215,33290,33275,33350,33335,33110,33095];
+const locMHz = i => (108 + Math.floor(i/10) + [10,15,30,35,50,55,70,75,90,95][i%10]/100).toFixed(2);
+let act = 4, stby = 22;
+function displayNav(){
+  $('nav-stby').value=locMHz(stby);
+  $('nav-act').value=locMHz(act);
+  $('nav-pair').textContent='КРМ '+locMHz(act)+' МГц  ·  ГРМ '+(glide[act]/100).toFixed(2)+' МГц';
+}
+$('nav-swap').onclick=()=>{[act,stby]=[stby,act];displayNav()};
+const stepButtons=query('.nav-steps button');
+['nav-mhz','nav-khz'].forEach((id,i)=>{
+  const knob=$(id);
+  let angle=0, origin=null;
+  function turn(delta){
+    const digit=i ? stby%10 : Math.floor(stby/10);
+    const modulo=i ? 10 : 4;
+    stby+=(((digit+delta)%modulo+modulo)%modulo-digit)*(i ? 1 : 10);
+    angle+=delta*24;
+    knob.style.transform='rotate('+angle+'deg)';
+    displayNav();
+  }
+  stepButtons[i*2].onclick=()=>turn(-1);
+  stepButtons[i*2+1].onclick=()=>turn(1);
+  knob.onkeydown=e=>{
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();turn(['ArrowUp','ArrowRight'].includes(e.key)?1:-1);
+  };
+  knob.addEventListener('wheel',e=>{
+    if(e.ctrlKey||!e.deltaY)return;
+    e.preventDefault();turn(-Math.sign(e.deltaY));
+  },{passive:false});
+  knob.onpointerdown=e=>{
+    if(e.button!==0)return;
+    origin=e.clientY;knob.setPointerCapture(e.pointerId);
+  };
+  knob.onpointermove=e=>{
+    if(origin===null)return;
+    const steps=Math.trunc((origin-e.clientY)/12);
+    if(steps){turn(steps);origin-=steps*12}
+  };
+  knob.onlostpointercapture=()=>{origin=null};
+  knob.onclick=e=>{if(e.detail===0)turn(1)};
+});
+displayNav();

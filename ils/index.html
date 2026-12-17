@@ -6,8 +6,9 @@
 <title>ILS — система инструментальной посадки</title>
 <link rel="stylesheet" href="../site.css?v=65">
 <link rel="stylesheet" href="./ils.css">
-<script type="module" src="./ils.mjs?v=71"></script>
+<script type="module" src="./ils.mjs?v=76"></script>
 <link rel="stylesheet" href="../theme.css?v=71">
+<link rel="stylesheet" href="./nav.css?v=76">
 </head>
 <body>
 <div class="topbar"><nav aria-label="Разделы сайта"><a class="identity" href="../"><img width="42" height="42" alt="" src="../logo.svg">Радиооборудование</a><div class="sections"><a href="../">Главная</a><a href="../ark/">АРК</a><a href="../ils/" aria-current="page">ILS</a><a href="../diss/">ДИСС</a><a href="../rv/">Радиовысотомер</a><a href="../sro/">СРО</a></div></nav></div>
@@ -94,6 +95,32 @@
         <p id="block-note" class="small" aria-live="polite"></p>
         <button type="button" class="plain" id="go-to-plots" hidden>К связанным графикам</button>
       </div>
+      <section id="nav-tuner" hidden aria-label="Настройка частоты ILS">
+        <div class="nav-unit">
+          <div class="nav-dial">
+            <strong>NAV</strong>
+            <div class="nav-rings">
+              <button id="nav-mhz" aria-label="Внешняя ручка NAV, мегагерцы"></button>
+              <button id="nav-khz" aria-label="Внутренняя ручка NAV, килогерцы"></button>
+            </div>
+          </div>
+          <div class="nav-screen">
+            <div><small>STBY</small><output id="nav-stby"></output></div>
+            <button id="nav-swap" aria-label="Поменять частоты местами" title="Сделать резервную частоту активной">↔</button>
+            <div><small>ACT</small><output id="nav-act"></output></div>
+          </div>
+          <div class="nav-steps">
+            <div><button aria-label="Уменьшить мегагерцы">−</button>МГц<button aria-label="Увеличить мегагерцы">+</button></div>
+            <div><button aria-label="Предыдущий канал">−</button>кГц<button aria-label="Следующий канал">+</button></div>
+          </div>
+        </div>
+        <div class="nav-guide">
+          <h3>Настройка ILS</h3>
+          <p>Прокрутите колесо мыши над ручкой NAV или тяните её вверх и вниз. Внешнее кольцо меняет МГц, внутреннее — кГц. Доступны только каналы ILS.</p>
+          <p>Выберите резервную частоту STBY и нажмите ↔, чтобы сделать её активной (ACT).</p>
+          <p id="nav-pair" aria-live="polite"></p>
+        </div>
+      </section>
     </div>
   </div>
 </section>

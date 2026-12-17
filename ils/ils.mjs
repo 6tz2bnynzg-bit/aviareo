@@ -21,6 +21,20 @@ const markers = [
   {id:'mm', name:'Средний маркер', km:1.05, width:.16, frequency:1300, code:'Точка и тире · 2 пары в секунду', gate:t => t % .5 < .08 || (t % .5 >= .16 && t % .5 < .39)},
   {id:'im', name:'Ближний маркер', km:.15, width:.07, frequency:3000, code:'Точки · 6 в секунду', gate:t => t % (1/6) < .07}
 ];
+// The plot slider copies this scale when the marker channel is selected.
+const distanceInput = $('range');
+const marks = document.createElement('span');
+marks.className = 'beacon-ticks';
+marks.setAttribute('aria-hidden','true');
+for (const {id,name,km} of markers) {
+  const tick = document.createElement('span');
+  tick.dataset.beacon = id;
+  tick.textContent = name[0];
+  tick.title = name+' · '+ru(km,2)+' км';
+  tick.style.left = (km-distanceInput.min)/(distanceInput.max-distanceInput.min)*100+'%';
+  marks.append(tick);
+}
+distanceInput.nextElementSibling.prepend(marks);
 const navDetails = {
   tune:[[],'На пульте выбирают частоту КРМ. Бортовая аппаратура настраивает ГРМ на сопряжённую частоту.'],
   receiver:[['rf','audio'],'Детектор снимает огибающую несущей. После удаления постоянной составляющей остаётся смесь 90 и 150 Гц.'],
@@ -114,6 +128,9 @@ function updateReadouts(loc, gs, km, marker) {
   $('loc-out').textContent = signed(loc,2) + '°';
   $('gs-out').textContent = signed(gs,2) + '°';
   $('range-out').textContent = ru(km,2) + ' км';
+  for (const tick of query('[data-beacon]')) {
+    tick.classList.toggle('receiving',tick.dataset.beacon === marker?.id);
+  }
   const source = activeSlider();
   $('plot-slider').value = source.value;
   $('plot-slider-out').textContent = $(source.id+'-out').textContent;

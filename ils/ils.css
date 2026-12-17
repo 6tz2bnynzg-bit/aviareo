@@ -142,3 +142,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 }
 .plot-controls{margin:0 0 10px;padding:8px 10px;background:var(--soft);border:1px solid var(--border);border-radius:7px}
 .plot-controls .slider>span:first-child{color:var(--ink);font-weight:650}
+
+/* Align the marks to the centres of the range thumb at both endpoints. */
+.slider .extents:has(.beacon-ticks){position:relative;padding-top:25px}
+.beacon-ticks{position:absolute;inset:0 8px auto;height:24px}
+.beacon-ticks [data-beacon]{
+  position:absolute;top:4px;transform:translateX(-50%);width:19px;
+  font:700 12px/19px var(--ui-font);text-align:center;border-radius:50%;
+  color:var(--beacon);background:var(--tint);cursor:help
+}
+.beacon-ticks [data-beacon]::before{
+  content:"";position:absolute;bottom:100%;left:calc(50% - 1px);
+  width:2px;height:7px;background:var(--beacon);pointer-events:none
+}
+.beacon-ticks [data-beacon=im]{--beacon:#596a7b;--tint:#eef1f4}
+.beacon-ticks [data-beacon=mm]{--beacon:#895600;--tint:#fff0ce}
+.beacon-ticks [data-beacon=om]{--beacon:#356a95;--tint:#e1effa}
+.beacon-ticks [data-beacon].receiving{background:var(--beacon);color:white;box-shadow:0 0 0 2px var(--tint)}
